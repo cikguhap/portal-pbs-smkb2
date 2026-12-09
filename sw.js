@@ -1,6 +1,6 @@
 // Naikkan VERSI setiap kali index.html dikemas kini.
-const VERSI = 'bilik-pbs-0.9.11';
-const WAJIB = ['./', 'index.html', 'identiti-bilik.js'];
+const VERSI = 'bilik-pbs-0.9.12';
+const WAJIB = ['./pengawal.js', './', 'index.html', 'identiti-bilik.js'];
 const PILIHAN = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', e => {

@@ -1,5 +1,5 @@
 // Naikkan VERSI setiap kali index.html dikemas kini.
-const VERSI = 'bilik-pbs-0.9.9';
+const VERSI = 'bilik-pbs-0.9.10';
 const WAJIB = ['./', 'index.html'];
 const PILIHAN = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 

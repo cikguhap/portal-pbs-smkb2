@@ -26,7 +26,7 @@ export const FAIL = {
   ppsa_t4: { tajuk: 'PPSA Tingkatan 4', pendek: 'PPSA T4', warna: '#1d4e89' }, ppsa_t5: { tajuk: 'PPSA Tingkatan 5', pendek: 'PPSA T5', warna: '#0e7490' }, ppc: { tajuk: 'Peperiksaan Percubaan SPM (PPC)', pendek: 'Percubaan SPM', warna: '#9b2c2c' }, pasa: { tajuk: 'PASA Tingkatan 4', pendek: 'PASA T4', warna: '#5b3a8a' } };
 export const PEMBANTU = [
   { id: 'alex', di: 'dalaman', nama: 'Sir Alex', peranan: 'Pembantu Peperiksaan Dalaman', x: -3.4, z: -13.9, watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-tepi', baju: 'l-kot', kulit: '#d29a72' } },
-  { id: 'martha', di: 'dalaman', nama: 'Teacher Martha', peranan: 'Pembantu Peperiksaan Dalaman', x: 3.4, z: -13.9, watak: { k: 'P', jenis: 'rambut', kepala: 'rambut-bob-lembut', baju: 'p-blaus-hijau', kulit: '#e2b08a', kuyu: 0.2 } },
+  { id: 'martha', di: 'dalaman', nama: 'Teacher Martha', peranan: 'Pembantu Peperiksaan Dalaman', x: 3.4, z: -13.9, watak: { k: 'P', jenis: 'rambut', kepala: 'rambut-bob-lembut', baju: 'p-blaus-hijau', kulit: '#e2b08a' } },
   { id: 'joe', di: 'pbd', nama: 'Cikgu Joe', peranan: 'Pembantu Bilik PBD', x: -7.9, z: 1.15, watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-pendek', baju: 'l-kasual', kulit: '#c68a60' } },
   { id: 'due', di: 'segak', nama: 'Cikgu Redzuan', peranan: 'Pembantu Bilik SEGAK', x: -7.9, z: -4.85, watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-pendek', baju: 'l-santai', kulit: '#a06a48' } },
   { id: 'mega', di: 'pajsk', nama: 'Cikgu Mega', peranan: 'Pembantu Bilik PAJSK', x: 7.9, z: -4.85, watak: { k: 'P', jenis: 'tudung', kepala: 'tudung-shawl', baju: 'kurung-sulam', kulit: '#e2b08a' } },

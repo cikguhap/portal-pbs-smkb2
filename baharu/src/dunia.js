@@ -77,22 +77,22 @@ export async function bina(s) {
   function buatSofa({ di, x, z, l, w }) {
     const g = G[di], q = kump(g, x, z, PI), kain = bahan({ color: w, roughness: 0.96 }), n = l > 2 ? 3 : 2, ls = (l - 0.36) / n;
     q.add(bulat(l - 0.04, 0.16, 0.8, kain, 0, 0.24, 0, 0.05), bulat(l - 0.04, 0.5, 0.19, kain, 0, 0.55, -0.32, 0.08)); for (const e of [-1, 1]) q.add(bulat(0.17, 0.42, 0.82, kain, e * (l / 2 - 0.085), 0.38, 0, 0.07), kotak(0.03, 0.16, 0.66, M.loyang, e * (l / 2 - 0.2), 0.08, 0));
-    for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * ls; q.add(bulat(ls - 0.015, 0.15, 0.6, kain, u, 0.39, 0.07, 0.05)); sofa.push({ di, x: x - u, z: z - 0.05, yaw: PI, keluar: { x: x - u, z: z - 1 } }); }
+    for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * ls; q.add(bulat(ls - 0.015, 0.15, 0.6, kain, u, 0.343, 0.07, 0.05)); sofa.push({ di, x: x - u, z: z - 0.1, yaw: PI, keluar: { x: x - u, z: z - 1 } }); }
     const bn = bulat(0.38, 0.36, 0.13, bahan({ color: '#c9a063', roughness: 0.95 }), l / 2 - 0.4, 0.62, -0.13, 0.06); bn.rotation.set(-0.2, 0, 0.12); q.add(bn); bayang(g, x, z, l + 0.8, 1.6); halang(x, z, l / 2, 0.42);
   }
   function kerusiPejabat(q, x, z, ry, kain) {
-    const k = kump(q, x, z, ry); k.add(bulat(0.48, 0.07, 0.46, kain, 0, 0.455, 0.02, 0.035)); const b = bulat(0.46, 0.56, 0.055, kain, 0, 0.8, -0.225, 0.027); b.rotation.x = -0.09; k.add(b, silinder(0.025, 0.025, 0.3, M.keluli, 0, 0.27, 0, 14), kotak(0.05, 0.3, 0.03, M.gelap, 0, 0.55, -0.235));
+    const k = kump(q, x, z, ry); k.add(bulat(0.48, 0.07, 0.46, kain, 0, 0.383, 0.02, 0.035)); const b = bulat(0.46, 0.56, 0.055, kain, 0, 0.75, -0.225, 0.027); b.rotation.x = -0.09; k.add(b, silinder(0.025, 0.025, 0.3, M.keluli, 0, 0.21, 0, 14), kotak(0.05, 0.3, 0.03, M.gelap, 0, 0.49, -0.235));
     for (let i = 0; i < 5; i++) { const a = i * PI * 0.4, c = kotak(0.29, 0.024, 0.04, M.gelap, Math.sin(a + PI / 2) * 0.14, 0.085, Math.cos(a + PI / 2) * 0.14); c.rotation.y = a; k.add(c, jejaring(new T.SphereGeometry(0.03, 12, 8), M.gelap, Math.sin(a + PI / 2) * 0.28, 0.03, Math.cos(a + PI / 2) * 0.28)); }
-    for (const e of [-1, 1]) k.add(bulat(0.045, 0.03, 0.26, M.gelap, e * 0.265, 0.64, 0.02, 0.014), kotak(0.025, 0.2, 0.03, M.gelap, e * 0.265, 0.54, -0.05));
+    for (const e of [-1, 1]) k.add(bulat(0.045, 0.03, 0.26, M.gelap, e * 0.275, 0.6, 0.02, 0.014), kotak(0.025, 0.24, 0.03, M.gelap, e * 0.275, 0.48, -0.05));
   }
   function mejaGuru(p) {                 // pembantu duduk di utara meja, menghadap selatan
     const g = G[p.di], q = kump(g, p.x, p.z), neon = BILIK[p.di].neon, kain = bahan({ color: { segak: '#8a4a2c', pbd: '#2f5f49', pajsk: '#28605d', psiko: '#584876', dalaman: '#2a4260' }[p.di], roughness: 0.95 });
     q.add(bulat(1.6, 0.045, 0.78, cengal, 0, 0.74, 0, 0.016), kotak(0.05, 0.72, 0.66, M.gelap, -0.73, 0.36, 0), kotak(0.05, 0.72, 0.66, M.gelap, 0.73, 0.36, 0), kotak(1.41, 0.58, 0.022, cengal, 0, 0.42, 0.29), kotak(1.41, 0.012, 0.012, cahaya(neon, 1.8), 0, 0.722, 0.305, false), kotak(1.41, 0.02, 0.026, M.loyang, 0, 0.12, 0.292, false));
-    const kr = kump(q, 0.15, 0, PI, 0.7635); kr.add(bulat(0.34, 0.014, 0.23, M.keluli, 0, 0.007, 0, 0.006)); const lk = kump(kr, 0, -0.115, 0, 0.014); lk.rotation.x = -0.32; lk.add(bulat(0.34, 0.22, 0.009, M.keluli, 0, 0.11, 0, 0.004), jejaring(new T.PlaneGeometry(0.32, 0.2), cahaya('#cfe4f5', 0.9), 0, 0.11, 0.006, false));
-    q.add(silinder(0.036, 0.03, 0.09, M.putih, 0.6, 0.808, 0.05), bulat(0.21, 0.012, 0.297, M.putih, -0.33, 0.77, -0.05, 0.002)); for (let i = 0; i < 3; i++) { const f = bulat(0.25, 0.034, 0.32, bahan({ color: [BILIK[p.di].warna, '#2d3238', '#cdbb96'][i], roughness: 0.65 }), -0.58, 0.781 + i * 0.035, 0.02, 0.005); f.rotation.y = (i - 1) * 0.07; q.add(f); }
+    const tulis = p.kerja === 'tulis', kr = kump(q, tulis ? 0.36 : 0, tulis ? -0.02 : -0.19, PI + (tulis ? -0.35 : 0), 0.7635); kr.add(bulat(0.34, 0.014, 0.23, M.keluli, 0, 0.007, 0, 0.006)); const lk = kump(kr, 0, -0.115, 0, 0.014); lk.rotation.x = -0.32; lk.add(bulat(0.34, 0.22, 0.009, M.keluli, 0, 0.11, 0, 0.004), jejaring(new T.PlaneGeometry(0.32, 0.2), cahaya('#cfe4f5', 0.9), 0, 0.11, 0.006, false));
+    q.add(silinder(0.036, 0.03, 0.09, M.putih, 0.6, 0.808, 0.05), bulat(0.21, 0.006, 0.297, M.putih, tulis ? -0.02 : -0.33, 0.767, tulis ? -0.2 : -0.05, 0.002)); for (let i = 0; i < 3; i++) { const f = bulat(0.25, 0.034, 0.32, bahan({ color: [BILIK[p.di].warna, '#2d3238', '#cdbb96'][i], roughness: 0.65 }), -0.58, 0.781 + i * 0.035, 0.02, 0.005); f.rotation.y = (i - 1) * 0.07; q.add(f); }
     const pl = kump(q, 0.1, 0.29, 0, 0.763), tn = papan([[p.nama, 150, 0.36], [p.peranan, 84, 0.76, 500]], 0.44, 0.1); tn.position.set(0, 0.055, 0.0165); pl.add(bulat(0.46, 0.105, 0.03, M.gelap, 0, 0.055, 0, 0.008), tn); pl.rotation.x = -0.12;
-    kerusiPejabat(q, 0, -0.82, 0, kain); bayang(g, p.x, p.z - 0.2, 2.2, 1.9); HALANG.push({ x1: p.x - 0.8, x2: p.x + 0.8, z1: p.z - 1.12, z2: p.z + 0.4 });
-    guru[p.id] = { ...p, duduk: { x: p.x, z: p.z - 0.8 }, berdiri: { x: p.x, z: p.z - 0.55 }, depan: { x: p.x, z: p.z + 1.15 }, yaw: 0, yawDepan: PI };
+    kerusiPejabat(q, 0, tulis ? -0.64 : -0.74, 0, kain); bayang(g, p.x, p.z - 0.2, 2.2, 1.9); HALANG.push({ x1: p.x - 0.8, x2: p.x + 0.8, z1: p.z - 1.12, z2: p.z + 0.4 });
+    guru[p.id] = { ...p, duduk: { x: p.x, z: p.z - (tulis ? 0.62 : 0.72) }, meja: { jenis: p.kerja, x: p.x + (tulis ? -0.02 : 0), y: tulis ? 0.771 : 0.778, z: p.z - (tulis ? 0.2 : 0.24) }, berdiri: { x: p.x, z: p.z - 0.55 }, depan: { x: p.x, z: p.z + 1.15 }, yaw: 0, yawDepan: PI };
   }
 
   // ---------- Rak arkib: fail lengan tuas, LED dan ceruk bercahaya untuk fail pautan ----------
@@ -150,7 +150,7 @@ export async function bina(s) {
   // ---------- Ruang tamu ----------
   const luarG = new T.Group(); let fasad, gerbang;
   { const g = G.lobi, H = BILIK.lobi.h; lantaiBilik('lobi', bahan({ map: ter, roughness: 0.34 }));
-    const bp = (z) => ({ c: z, l: LP, y0: 0, y1: TP }); tembok('lobi', 'b', M.cat, [bp(-3), bp(3)]); tembok('lobi', 't', M.cat, [bp(-3), bp(3)]); tembok('lobi', 'u', M.cat, [{ c: 0, l: GERBANG.l, y0: 0, y1: GERBANG.t }]);
+    const bp = (z) => ({ c: z, l: LP + 0.07, y0: 0, y1: TP + 0.04 });          // bukaan lebih lebar daripada bingkai supaya permukaan tidak bertindih (kelipan) tembok('lobi', 'b', M.cat, [bp(-3), bp(3)]); tembok('lobi', 't', M.cat, [bp(-3), bp(3)]); tembok('lobi', 'u', M.cat, [{ c: 0, l: GERBANG.l + 0.1, y0: 0, y1: GERBANG.t + 0.05 }]);
     silingBilik('lobi', [-4, 4], [-3.4, 0, 3.4], 1.5);
     // Bilah cengal di kiri kanan gerbang, naik menyambung ke siling
     const bl = []; for (const e of [-1, 1]) for (let x = 1.72; x < 5.86; x += 0.105) bl.push({ p: [e * x, H / 2, -5.855] }); g.add(banyak(new T.BoxGeometry(0.052, H, 0.055), cengalBilah, bl)); for (const e of [-1, 1]) g.add(kotak(4.2, H, 0.012, M.arang, e * 3.78, H / 2, -5.892));
@@ -184,7 +184,7 @@ export async function bina(s) {
   for (const id of ['segak', 'pbd', 'pajsk', 'psiko']) {
     const b = BILIK[id], g = G[id], kiri = b.x2 <= 0, aksen = bahan({ color: RUPA[id].aksen, roughness: 0.92 }), p = pusatB(id), utara = RUPA[id].ting === 'u';
     lantaiBilik(id, id === 'segak' ? bahan({ map: kanvas(1024, 1024, (x, w) => { x.fillStyle = '#5b6268'; x.fillRect(0, 0, w, w); const r = rawak(4); for (let i = 0; i < 26000; i++) { x.fillStyle = ['rgba(20,24,28,.35)', 'rgba(214,122,70,.5)', 'rgba(200,206,212,.32)'][(r() * 3) | 0]; x.fillRect(r() * w, r() * w, 2 + r() * 3, 2 + r() * 3); } x.strokeStyle = '#f2efe8'; x.lineWidth = 9; x.strokeRect(200, 250, 560, 520); x.beginPath(); x.arc(480, 510, 130, 0, 7); x.stroke(); }), roughness: 0.75 }) : id === 'psiko' ? bahan({ map: terCerah, color: '#e6e1ec', roughness: 0.34 }) : oakLantai);
-    const tk = { c: p.x + (kiri ? -0.3 : 0.3), l: 2.6, y0: 0.95, y1: 2.55, kaca: true, jalur: 3 }; tembok(id, 'u', M.cat, utara ? [tk] : [], utara ? 0.2 : 0.1); tembok(id, 's', M.cat, utara ? [] : [tk], utara ? 0.1 : 0.2); tembok(id, kiri ? 'b' : 't', aksen, [], 0.2); tembok(id, kiri ? 't' : 'b', M.cat, [{ c: p.z, l: LP, y0: 0, y1: TP }]);
+    const tk = { c: p.x + (kiri ? -0.3 : 0.3), l: 2.6, y0: 0.95, y1: 2.55, kaca: true, jalur: 3 }; tembok(id, 'u', M.cat, utara ? [tk] : [], utara ? 0.2 : 0.1); tembok(id, 's', M.cat, utara ? [] : [tk], utara ? 0.1 : 0.2); tembok(id, kiri ? 'b' : 't', aksen, [], 0.2); tembok(id, kiri ? 't' : 'b', M.cat, [{ c: p.z, l: LP + 0.07, y0: 0, y1: TP + 0.04 }]);
     silingBilik(id, [-1.4, 1.4], [-1.6, 1.4], 1.5);
   }
   { const g = G.pbd, neon = BILIK.pbd.neon;      // PBD: skrin tahap penguasaan dan meja perbincangan
@@ -214,7 +214,7 @@ export async function bina(s) {
 
   // ---------- Ruangan Peperiksaan Dalaman ----------
   { const id = 'dalaman', g = G[id], H = BILIK[id].h, navy = bahan({ color: '#2b4560', roughness: 0.9 }); lantaiBilik(id, cengalLantai);
-    const tk = (c) => ({ c, l: 1.9, y0: 0.95, y1: 3.7, kaca: true, jalur: 2 }); tembok(id, 'b', navy, [tk(-8.15), tk(-13.85)], 0.2); tembok(id, 't', navy, [tk(-8.15), tk(-13.85)], 0.2); tembok(id, 'u', navy, [], 0.2); tembok(id, 's', M.cat, [{ c: 0, l: GERBANG.l, y0: 0, y1: GERBANG.t }]); silingBilik(id, [], []);
+    const tk = (c) => ({ c, l: 1.9, y0: 0.95, y1: 3.7, kaca: true, jalur: 2 }); tembok(id, 'b', navy, [tk(-8.15), tk(-13.85)], 0.2); tembok(id, 't', navy, [tk(-8.15), tk(-13.85)], 0.2); tembok(id, 'u', navy, [], 0.2); tembok(id, 's', M.cat, [{ c: 0, l: GERBANG.l + 0.1, y0: 0, y1: GERBANG.t + 0.05 }]); silingBilik(id, [], []);
     // Siling berkotak cengal dengan panel cahaya
     const p = kump(g, 0, -11); for (const z of [-4.85, -1.65, 1.65, 4.85]) p.add(kotak(11.7, 0.32, 0.2, cengal, 0, H - 0.16, z)); for (const x of [-3.9, -1.3, 1.3, 3.9]) p.add(kotak(0.2, 0.32, 9.7, cengal, x, H - 0.16, 0)); for (const x of [-2.6, 0, 2.6]) for (const z of [-3.25, 0, 3.25]) p.add(kotak(1.9, 0.02, 2.3, cahaya('#fff1dc', 0.85), x, H - 0.05, z, false));
     // Tiang pilaster berjalur loyang serta ukiran di atas rak
@@ -244,7 +244,7 @@ export async function bina(s) {
   function tunjuk(id) {
     kini = id; const b = pusatB(id), besar = id === 'lobi' || id === 'dalaman'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z], i) => { atas[i].position.set(b.x + x * b.w / 4, b.h - 1.05, b.z + z * b.d / 4); atas[i].intensity = id === 'dalaman' ? 10 : besar ? 3.6 : 2.6; });
     const dl = id === 'dalaman'; surya.castShadow = true; surya.intensity = 3.4; surya.target.position.set(b.x, 0, b.z); surya.position.set(b.x + (dl ? 13 : id === 'segak' || id === 'pajsk' ? 3 : 5.5), dl ? 10 : 9.5, b.z + (dl ? 5 : id === 'segak' || id === 'pajsk' ? -13 : 15)); surya.target.updateMatrixWorld();
-    sorot.position.set(b.x + 0.4, b.h - 0.05, b.z + 0.3); sorot.target.position.set(b.x, 0, b.z); sorot.intensity = besar ? 0 : 15; sorot.castShadow = !besar; if (dl) { sorot.intensity = 26; sorot.castShadow = true; } kelihatan();
+    sorot.position.set(b.x + 0.4, b.h - 0.05, b.z + 0.3); sorot.target.position.set(b.x, 0, b.z); sorot.intensity = dl ? 26 : besar ? 0 : 15; sorot.shadow.autoUpdate = sorot.intensity > 0; sorot.shadow.needsUpdate = true; /* castShadow kekal: menukarnya memaksa semua bahan disusun semula */ kelihatan();
   }
   /** Hanya bilik semasa, bilik yang pintunya terbuka, serta pasangan ruang tamu dan peperiksaan melalui gerbang dilukis. */
   function kelihatan() {

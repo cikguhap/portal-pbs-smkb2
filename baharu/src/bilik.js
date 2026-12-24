@@ -187,7 +187,7 @@ function buatRobot(adegan) {
 }
 
 // ---------- Rakan guru ----------
-let bilRakan = 0, namaRakan = new Map(), jamRakan = 0;
+let hangatAkhir = 0, bilRakan = 0, namaRakan = new Map(), jamRakan = 0;
 function semakRakan(t) {
   if (t - jamRakan < 1) return; const pertama = !jamRakan; jamRakan = t; const L = rakan.senarai(), n = new Map(L.map((r) => [r.id, r.nama]));
   if (!pertama && mod === "main") { for (const [id, nama] of n) if (!namaRakan.has(id)) { toast(`${nama} masuk ke Bilik PBS`); bunyi.masukGuru(); } for (const [id, nama] of namaRakan) if (!n.has(id)) { toast(`${nama} keluar dari Bilik PBS`); bunyi.keluarGuru(); } }
@@ -212,7 +212,7 @@ async function sedia3D() {
   for (const id in dunia.rak) { const m = dunia.rak[id].kulit; m.emissive.set("#fff0d8"); m.emissiveMap = m.map; m.emissiveIntensity = 0; }
   window.addEventListener("resize", saiz); gunaTahap();
   for (const n of pembantu) {
-    n.tp = dunia.guru[n.d.id]; n.w = orang(n.d.watak); n.w.label(n.d.nama, "Tekan untuk berbual"); n.w.tunjukLabel(false); n.w.g.position.set(n.tp.duduk.x, 0, n.tp.duduk.z); n.yaw = n.tp.yaw; n.w.g.rotation.y = n.yaw; n.w.aksi("duduk_kerusi", 0);
+    n.tp = dunia.guru[n.d.id]; n.w = orang({ ...n.d.watak, npc: 1 }); n.w.kerja(n.tp.meja); n.w.sedia.then(() => sediaBahan(n.w.g, true)).then(() => { n.bolehHangat = 1; }); n.w.label(n.d.nama, "Tekan untuk berbual"); n.w.tunjukLabel(false); n.w.g.position.set(n.tp.duduk.x, 0, n.tp.duduk.z); n.yaw = n.tp.yaw; n.w.g.rotation.y = n.yaw; n.w.aksi("duduk_kerusi", 0);
     n.kena = new Mesh(new BoxGeometry(0.8, 1.9, 0.8), new MeshBasicMaterial({ visible: false })); n.kena.position.y = 0.95; n.kena.userData.p = n; n.w.g.add(n.kena); adegan.add(n.w.g);
   }
   robot = buatRobot(adegan);
@@ -222,6 +222,19 @@ async function sedia3D() {
   rakan = buatRakan({ adegan, lokasi: "pbs", sembang: "pbs", kamera, tahap: () => tahap, had: [-12, 12, -16, 9], bilaMesej: (m) => pemain.cakap(m, 6), papar: (r) => bergerak() && dunia.kumpulan[bilikDi(r.x, r.z)].visible,
     bilaReaksi: ({ nama, jenis, kepadaSaya }) => { const s = REAKSI[jenis]; if (!s || !bergerak()) return null; bunyi.reaksi(); if (kepadaSaya) toast(jenis === "lambai" ? `${nama} melambai kepada anda` : `${nama} berkata: ${s}`); return s; },
     saya: () => { const a = pemain.aksiKini(), duduk = a === "duduk_sofa"; return { x: pemain.g.position.x, z: pemain.g.position.z, ry: pemain.g.rotation.y, duduk, tari: buku ? "tekan" : !duduk && sahTari(a) ? a : null, lompatN: pemain.lompatN(), nama: watak.nama || namaPanggilan(namaAkaun), watak, mata: false }; } });
+}
+
+// ---------- Pemanasan: program, tekstur dan geometri setiap bilik disediakan semasa skrin memuatkan, bukan semasa pintu dibuka ----------
+const petaBahan = ["map", "normalMap", "emissiveMap", "roughnessMap", "alphaMap"], rehatSekejap = () => new Promise((f) => setTimeout(f, 0));
+async function sediaBahan(objek, sabar) {
+  const L = new Set(); objek.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) for (const p of petaBahan) if (m[p]?.image) L.add(m[p]); });
+  const lama = pelukis.getRenderTarget(); pelukis.setRenderTarget(tahap > 1 ? komposer.renderTarget1 : null); const siap = pelukis.compileAsync(objek, kamera, dunia.adegan); pelukis.setRenderTarget(lama); await siap.catch(() => {});
+  let t = performance.now(); for (const m of L) { pelukis.initTexture(m); if (performance.now() - t > (sabar ? 6 : 40)) { await rehatSekejap(); t = performance.now(); } }
+}
+async function panaskan() {
+  const G = Object.values(dunia.kumpulan), nampak = G.map((g) => g.visible), tapis = []; for (const g of G) g.visible = true; await sediaBahan(dunia.adegan);
+  dunia.adegan.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; tapis.push(o); } }); if (tahap > 1) komposer.render(0); else pelukis.render(dunia.adegan, kamera);
+  for (const o of tapis) o.frustumCulled = true; G.forEach((g, i) => { g.visible = nampak[i]; });
 }
 
 // ---------- Tekanan pada adegan ----------
@@ -282,7 +295,7 @@ function gerakKamera(i, t) {
 }
 let jejak = { x: 0, z: 0, j: 0 };
 function bingkai(i) {
-  const sebenar = (i - masaLalu) / 1e3 || 0, t = Math.min(0.05, sebenar), e = i / 1e3, n = pemain.g.position; masaLalu = i;
+  const sebenar = Math.max(0, (i - masaLalu) / 1e3 || 0), t = Math.min(0.05, sebenar), e = i / 1e3, n = pemain.g.position; masaLalu = i;
   for (let k = gerakan.length - 1; k >= 0; k--) { const g = gerakan[k], u = Math.min(1, (performance.now() - g.t0) / g.ms); g.fn(u); if (u >= 1) { gerakan.splice(k, 1); g.selesai(); } }
   if (bergerak()) { kemasBuku(); gerakPemain(t, e); tukarKawasan(bilikDi(n.x, n.z)); } else if (mod === "pilih") { pemain.g.rotation.y = arah.yaw; pemain.anim(t, 0, e); }
   // Langkah kaki
@@ -298,13 +311,14 @@ function kemasPembantu(i, t) {
   for (const s of pembantu) {
     const r = s.tp, a = s.keadaan === "berdiri", o = a ? r.berdiri : r.duduk, l = s.w.g.position, c = Math.min(1, i * 4), sini = kawasan.id === s.d.di; l.x += (o.x - l.x) * c; l.z += (o.z - l.z) * c; s.yaw += beza(s.yaw, a ? Math.atan2(e.x - l.x, e.z - l.z) : r.yaw) * Math.min(1, i * 6); s.w.g.rotation.y = s.yaw;
     if (!a && s.w.aksiKini() !== "duduk_kerusi" && Math.hypot(o.x - l.x, o.z - l.z) < 0.12) s.w.aksi("duduk_kerusi", t); if (menari && sini && bual !== s) { tepuk = true; if (t - s.tepukAkhir > 2.6) { s.tepukAkhir = t; s.w.tepuk(2.2); } }
-    s.w.g.visible = dunia.kumpulan[s.d.di].visible; if (s.ringkas !== !sini && s.w.avatar()) { s.ringkas = !sini; s.w.ringan(!sini); } if (s.w.g.visible) s.w.anim(i, 0, t); s.w.tunjukLabel(bergerak() && sini && bual !== s);
+    s.w.g.visible = dunia.kumpulan[s.d.di].visible; if (s.ringkas !== !sini && s.w.avatar()) { s.ringkas = !sini; s.w.ringan(!sini); } if (s.bolehHangat && !s.hangat && t - hangatAkhir > 0.3) { s.hangat = 1; hangatAkhir = t; s.ringkas = false; s.w.ringan(false); s.w.g.visible = true; }          // dilukis sekali lebih awal supaya tidak tersangkut semasa pintu dibuka
+    if (s.w.g.visible) s.w.anim(i, 0, t); s.w.tunjukLabel(bergerak() && sini && bual !== s);
   }
   if (tepuk && t - tepukBunyi > 0.45) { tepukBunyi = t; bunyi.tepuk(); }
   if (bual && Math.hypot(e.x - bual.w.g.position.x, e.z - bual.w.g.position.z) > 3.2) tutupBual();
   const s = cahayaTari.userData; s.k += ((menari ? 1 : 0) - s.k) * Math.min(1, i * 4); cahayaTari.visible = s.k > 0.01; cahayaTari.position.set(e.x, 0, e.z); s.kon.material.opacity = 0.12 * s.k; s.bulatan.material.opacity = 0.55 * s.k;
 }
-async function mula3D() { await sedia3D(); mod = "latar"; dunia.tunjuk("lobi"); masaLalu = performance.now(); if (!window.__UJI) pelukis.setAnimationLoop(bingkai); else window.__bingkai = bingkai; }
+async function mula3D() { await sedia3D(); mod = "latar"; dunia.tunjuk("lobi"); await panaskan().catch((r) => console.warn("Pemanasan", r)); masaLalu = performance.now(); if (!window.__UJI) pelukis.setAnimationLoop(bingkai); else window.__bingkai = bingkai; }
 function masukBilik(nama) {
   namaAkaun = nama || ""; sudahMasuk = true; paparKad(null); if (!pelukis) { mod = "main"; paparUI(true); el("lokasi").textContent = "Bilik PBS"; el("petunjuk").hidden = true; bukaPeta(); return; }
   pemain.g.visible = true; mulaX = (Math.random() - 0.5) * 0.8; pemain.g.position.set(mulaX, 0, MULA.z); arah.yaw = Math.PI; masukRuang();

@@ -1,5 +1,7 @@
 // Susun atur Bilik PBS: kedudukan bilik, pintu, rak, pembantu dan sofa sama seperti versi asal. Semua koordinat ialah koordinat dunia.
 const PI = Math.PI;
+/** Warna kulit cerah untuk semua watak NPC. */
+export const CERAH = '#f3cfae';
 export const LEBAR_PINTU = 1.6, TINGGI_PINTU = 2.4;
 export const BILIK = {
   lobi: { id: 'lobi', nama: 'Ruang Tamu', x1: -6, x2: 6, z1: -6, z2: 6, h: 3.5, tuju: [0, 2.6] },
@@ -25,12 +27,12 @@ export const FAIL = {
   segak_s1: { tajuk: 'SEGAK Semester 1', pendek: 'SEGAK Semester 1', warna: '#b4531b' }, segak_s2: { tajuk: 'SEGAK Semester 2', pendek: 'SEGAK Semester 2', warna: '#c2410c' }, pajsk: { tajuk: 'Dokumen PAJSK', pendek: 'PAJSK', warna: '#0f766e' }, psiko: { tajuk: 'Dokumen Psikometrik', pendek: 'Psikometrik', warna: '#6d28d9' },
   ppsa_t4: { tajuk: 'PPSA Tingkatan 4', pendek: 'PPSA T4', warna: '#1d4e89' }, ppsa_t5: { tajuk: 'PPSA Tingkatan 5', pendek: 'PPSA T5', warna: '#0e7490' }, ppc: { tajuk: 'Peperiksaan Percubaan SPM (PPC)', pendek: 'Percubaan SPM', warna: '#9b2c2c' }, pasa: { tajuk: 'PASA Tingkatan 4', pendek: 'PASA T4', warna: '#5b3a8a' } };
 export const PEMBANTU = [
-  { id: 'alex', di: 'dalaman', nama: 'Sir Alex', peranan: 'Pembantu Peperiksaan Dalaman', x: -3.4, z: -13.9, kerja: 'taip', watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-tepi', baju: 'l-kot', kulit: '#d29a72', spek: 1 } },
-  { id: 'martha', di: 'dalaman', nama: 'Teacher Martha', peranan: 'Pembantu Peperiksaan Dalaman', x: 3.4, z: -13.9, kerja: 'tulis', watak: { k: 'P', jenis: 'rambut', kepala: 'rambut-bob-lembut', baju: 'p-martha', kulit: '#e2b08a' } },
-  { id: 'joe', di: 'pbd', nama: 'Cikgu Joe', peranan: 'Pembantu Bilik PBD', x: -7.9, z: 1.15, kerja: 'tulis', watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-pendek', baju: 'l-kasual', kulit: '#c68a60' } },
-  { id: 'due', di: 'segak', nama: 'Cikgu Redzuan', peranan: 'Pembantu Bilik SEGAK', x: -7.9, z: -4.85, kerja: 'taip', watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-pendek', baju: 'l-santai', kulit: '#a06a48' } },
-  { id: 'mega', di: 'pajsk', nama: 'Cikgu Mega', peranan: 'Pembantu Bilik PAJSK', x: 7.9, z: -4.85, kerja: 'tulis', watak: { k: 'P', jenis: 'tudung', kepala: 'tudung-shawl', baju: 'kurung-sulam', kulit: '#e2b08a' } },
-  { id: 'baiduri', di: 'psiko', nama: 'Cikgu Baiduri', peranan: 'Pembantu Bilik Psikometrik', x: 7.9, z: 1.15, kerja: 'taip', watak: { k: 'P', jenis: 'tudung', kepala: 'tudung-bawal', baju: 'kurung-klasik', kulit: '#f0c8a4' } }];
+  { id: 'alex', di: 'dalaman', nama: 'Sir Alex', peranan: 'Pembantu Peperiksaan Dalaman', x: -3.4, z: -13.9, kerja: 'taip', watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-tepi', baju: 'l-kot', kulit: CERAH, spek: 1 } },
+  { id: 'martha', di: 'dalaman', nama: 'Teacher Martha', peranan: 'Pembantu Peperiksaan Dalaman', x: 3.4, z: -13.9, kerja: 'tulis', watak: { k: 'P', jenis: 'rambut', kepala: 'rambut-bob-lembut', baju: 'p-martha', kulit: CERAH } },
+  { id: 'joe', di: 'pbd', nama: 'Cikgu Joe', peranan: 'Pembantu Bilik PBD', x: -7.9, z: 1.15, kerja: 'tulis', watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-pendek', baju: 'l-kasual', kulit: CERAH } },
+  { id: 'due', di: 'segak', nama: 'Cikgu Redzuan', peranan: 'Pembantu Bilik SEGAK', x: -7.9, z: -4.85, kerja: 'taip', watak: { k: 'L', jenis: 'lelaki', kepala: 'rambut-pendek', baju: 'l-santai', kulit: CERAH } },
+  { id: 'mega', di: 'pajsk', nama: 'Cikgu Mega', peranan: 'Pembantu Bilik PAJSK', x: 7.9, z: -4.85, kerja: 'tulis', watak: { k: 'P', jenis: 'tudung', kepala: 'tudung-shawl', baju: 'kurung-sulam', kulit: CERAH } },
+  { id: 'baiduri', di: 'psiko', nama: 'Cikgu Baiduri', peranan: 'Pembantu Bilik Psikometrik', x: 7.9, z: 1.15, kerja: 'taip', watak: { k: 'P', jenis: 'tudung', kepala: 'tudung-bawal', baju: 'kurung-klasik', kulit: CERAH } }];
 export const SOFA = [
   { di: 'lobi', x: -3.9, z: 5.2, l: 2.1, w: '#37505f' }, { di: 'lobi', x: 3.9, z: 5.2, l: 2.1, w: '#37505f' }, { di: 'pbd', x: -8.6, z: 5.4, l: 1.7, w: '#41695a' }, { di: 'segak', x: -8.6, z: -0.6, l: 1.7, w: '#a05a3a' },
   { di: 'pajsk', x: 8.6, z: -0.6, l: 1.7, w: '#2f6f6c' }, { di: 'psiko', x: 8.6, z: 5.4, l: 1.7, w: '#6c5a86' }, { di: 'dalaman', x: -3.6, z: -6.6, l: 1.7, w: '#2f4a6b' }, { di: 'dalaman', x: 3.6, z: -6.6, l: 1.7, w: '#2f4a6b' }];

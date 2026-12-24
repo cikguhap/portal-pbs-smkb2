@@ -15,3 +15,8 @@
 - Versi asal disimpan di `lama/` sebagai sandaran (dan pada cabang `3d-asal`). Jangan dipadam.
 - Untuk kembali ke versi asal: salin `lama/index.html` ke `index.html` dan buang dua baris `<base>` serta `noindex`.
 - Naikkan `?v=` dalam peta import dan `VERSI` dalam `sw.js` setiap kali modul berubah.
+
+## 1.1.1
+- Berjalan 2.5 m/s tanpa joging; butang **Lari** di skrin (atau Shift) untuk berlari 4.4 m/s.
+- Semua NPC berkulit cerah (`CERAH` dalam `susun.js`, `cerahkan` dalam `orang.js`); NPC wanita bertudung kecuali Teacher Martha.
+- e-HAP dibuang dari Bilik PBS; robot itu hanya berada di lobi utama.

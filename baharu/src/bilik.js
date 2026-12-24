@@ -94,7 +94,7 @@ function keKawasan(id) {
 // ---------- Rak dan fail ----------
 function sorotRak(id) { if (rakSorot === id) return; if (rakSorot) dunia.rak[rakSorot].kulit.emissiveIntensity = 0; rakSorot = id; if (id) dunia.rak[id].kulit.emissiveIntensity = 0.09; }
 /** Tempat berdiri di hadapan fail: berpusat pada fail itu, cukup dekat untuk mencapainya. */
-function hadapanFail(id) { const r = dunia.rak[id], v = new Vector3(r.asal.x, 0, 0.8); r.induk.updateWorldMatrix(true, false); r.induk.localToWorld(v); return v; }
+function hadapanFail(id) { const r = dunia.rak[id], v = new Vector3(r.asal.x - 0.06, 0, 0.66); r.induk.updateWorldMatrix(true, false); r.induk.localToWorld(v); return v; }
 async function keRak(id, hal = 0) {
   if (mod !== "main" || !adaAkses()) return; if (!pelukis) { bukaFail(id, hal); return; }
   const v = hadapanFail(id); if (await jalanBilik(v.x, v.z, dunia.rak[id].hadap) && mod === "main") { await tunggu(260); if (mod === "main" && !laluan.titik.length) bukaFail(id, hal); }
@@ -109,19 +109,20 @@ async function keRakPilih(L) {
 let buku = null; const P = () => new Vector3();
 function kemasBuku() {
   if (!buku) return; const k = dunia.rak[buku.id].fail; k.updateWorldMatrix(true, false); const q = k.getWorldQuaternion(new Quaternion()), arahKe = (x, y, z) => P().set(x, y, z).applyQuaternion(q);
-  const tangan = (e, w) => ({ w, p: k.localToWorld(P().set(e * 0.195, 0.13 - 0.03 * buku.baca, 0.115 - 0.1 * buku.baca)), f: arahKe(-e * 0.3, 0.12 + 0.75 * buku.baca, -0.95 + 0.6 * buku.baca), t: arahKe(-e, 0, -0.12 - 0.25 * buku.baca), j: 0.12 + 0.2 * buku.genggam });
+  const tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * 0.195, 0.13 - 0.03 * buku.baca, 0.115 - 0.1 * buku.baca)), f: arahKe(-e * 0.3, 0.12 + 0.75 * buku.baca, -0.95 + 0.6 * buku.baca), t: arahKe(-e, 0, -0.12 - 0.25 * buku.baca), j: 0.12 + 0.2 * buku.genggam });
   pemain.capai({ w: buku.w, condong: buku.condong, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: tangan(1, 1), Left: tangan(-1, buku.kiri) });
 }
 /** Kedudukan membaca: di hadapan dada, kulit menghadap muka pemain. */
-function letakBaca() { const g = pemain.g, v = P().set(0, 1.06, 0.37).applyAxisAngle(new Vector3(0, 1, 0), g.rotation.y).add(g.position), q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), g.rotation.y + Math.PI).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.62)); return [v, q]; }
+function letakBaca() { const g = pemain.g, v = P().set(0, 1.08, 0.27).applyAxisAngle(new Vector3(0, 1, 0), g.rotation.y).add(g.position), q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), g.rotation.y + Math.PI).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.46)); return [v, q]; }
 /** Kamera ke sisi yang lebih lapang supaya gerakan tangan kelihatan. */
 function sisiKamera(hadap) { const e = pemain.g.position, jauh = (y) => { sinarKam.set(P().set(e.x, 1.35, e.z), P().set(-Math.sin(y), 0.1, -Math.cos(y)).normalize()); sinarKam.far = 3; return sinarKam.intersectObjects([...dunia.dinding, ...dunia.penghalang], false)[0]?.distance ?? 3; }; const a = hadap + 1.05, b = hadap - 1.05; return jauh(b) > jauh(a) + 0.2 ? b : a; }
 async function bukaFail(id, hal = 0) {
   if (mod !== "main" || bukaanFail || !adaAkses()) return; const token = ++tokenFail; bukaanFail = id; kekunci.clear();
   if (pelukis) {                    // capai, tarik keluar, kemudian pegang dengan dua tangan di hadapan dada
-    const r = dunia.rak[id], k = r.fail, lepas = () => token !== tokenFail; mod = "ambil"; el("petunjuk").classList.add("pudar"); henti(false); arah.yaw = r.hadap; arah.hadap = null; sorotRak(id); kam.sisi = sisiKamera(r.hadap); buku = { id, w: 0, kiri: 0, condong: 0, genggam: 0, baca: 0 };
-    await animasi(650, (f) => { f = mudah(f); buku.w = f; buku.condong = 0.24 * f; }); if (lepas()) return; await animasi(160, (f) => { buku.genggam = f; }); if (lepas()) return; bunyi.fail(true);
-    await animasi(380, (f) => { k.position.copy(r.asal); k.position.z += 0.26 * mudah(f); buku.condong = 0.24 - 0.1 * f; }); if (lepas()) return; dunia.adegan.attach(k); const p0 = k.position.clone(), q0 = k.quaternion.clone(), [p1, q1] = letakBaca();
+    const r = dunia.rak[id], k = r.fail, lepas = () => token !== tokenFail; mod = "ambil"; el("petunjuk").classList.add("pudar"); henti(false); arah.yaw = r.hadap; arah.hadap = null; sorotRak(id); kam.sisi = sisiKamera(r.hadap); buku = { id, w: 0, lurus: 0, kiri: 0, condong: 0, genggam: 0, baca: 0 };
+    await animasi(950, (f) => { buku.w = mudah(Math.min(1, f / 0.42)); buku.lurus = mudah(Math.max(0, (f - 0.3) / 0.7)); buku.condong = 0.27 * buku.lurus; });          // siku berlipat dahulu, kemudian lengan dihulur
+    if (lepas()) return; if (lepas()) return; await animasi(160, (f) => { buku.genggam = f; }); if (lepas()) return; bunyi.fail(true);
+    await animasi(380, (f) => { k.position.copy(r.asal); k.position.z += 0.26 * mudah(f); buku.condong = 0.27 - 0.13 * f; }); if (lepas()) return; dunia.adegan.attach(k); const p0 = k.position.clone(), q0 = k.quaternion.clone(), [p1, q1] = letakBaca();
     await animasi(700, (f) => { f = mudah(f); k.position.lerpVectors(p0, p1, f); k.quaternion.slerpQuaternions(q0, q1, f); buku.kiri = buku.baca = f; buku.condong = 0.14 * (1 - f); }); if (lepas()) return; await tunggu(420); if (lepas()) return; sorotRak(null);
   } else bunyi.fail(true);
   const d = FAIL[id]; el("failBilik").textContent = KAWASAN[d.kawasan].nama + (d.no ? ` · Rak ${d.no}` : ""); el("failTajuk").textContent = d.tajuk; document.querySelector("#fail .folder").style.setProperty("--warna", d.warna); const s = el("halaman"), r = el("titik"); s.replaceChildren(); r.replaceChildren();
@@ -135,8 +136,8 @@ async function bukaFail(id, hal = 0) {
 async function simpanFail(id) {
   const token = ++tokenFail, lepas = () => token !== tokenFail; if (!pelukis) { bukaanFail = null; bunyi.fail(false); return; } const r = dunia.rak[id], k = r.fail, p1 = P(), q1 = new Quaternion(); r.induk.updateWorldMatrix(true, false); p1.copy(r.asal); p1.z += 0.26; r.induk.localToWorld(p1); r.induk.getWorldQuaternion(q1).multiply(r.asalQ);
   const p0 = k.position.clone(), q0 = k.quaternion.clone(); await animasi(620, (f) => { f = mudah(f); k.position.lerpVectors(p0, p1, f); k.quaternion.slerpQuaternions(q0, q1, f); buku.kiri = buku.baca = 1 - f; buku.condong = 0.14 * f; }); if (lepas()) return; bunyi.fail(false);
-  r.induk.attach(k); k.quaternion.copy(r.asalQ); await animasi(320, (f) => { k.position.copy(r.asal); k.position.z += 0.26 * (1 - mudah(f)); buku.condong = 0.14 + 0.1 * f; }); if (lepas()) return; k.position.copy(r.asal); buku.genggam = 0;
-  await animasi(420, (f) => { f = mudah(f); buku.w = 1 - f; }); if (lepas()) return; buku = null; pemain.capai(null); bukaanFail = null; kam.sisi = null; arah.hadap = r.hadap; if (mod === "ambil") mod = "main";
+  r.induk.attach(k); k.quaternion.copy(r.asalQ); await animasi(320, (f) => { k.position.copy(r.asal); k.position.z += 0.26 * (1 - mudah(f)); buku.condong = 0.14 + 0.13 * f; }); if (lepas()) return; k.position.copy(r.asal); buku.genggam = 0;
+  await animasi(700, (f) => { buku.lurus = 1 - mudah(Math.min(1, f / 0.65)); buku.w = 1 - mudah(Math.max(0, (f - 0.45) / 0.55)); buku.condong = 0.27 * buku.lurus; }); if (lepas()) return; buku = null; pemain.capai(null); bukaanFail = null; kam.sisi = null; arah.hadap = r.hadap; if (mod === "ambil") mod = "main";
 }
 /** Kembalikan fail serta-merta (log keluar). */
 function pulihFail() { tokenFail++; gerakan.length = 0; if (bukaanFail && pelukis) { const r = dunia.rak[bukaanFail]; r.induk.attach(r.fail); r.fail.position.copy(r.asal); r.fail.quaternion.copy(r.asalQ); r.fail.scale.setScalar(1); } bukaanFail = null; buku = null; kam.sisi = null; pemain?.capai(null); }

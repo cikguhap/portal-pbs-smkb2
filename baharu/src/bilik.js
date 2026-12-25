@@ -109,11 +109,12 @@ async function keRakPilih(L) {
 let buku = null; const P = () => new Vector3();
 function kemasBuku() {
   if (!buku) return; const k = dunia.rak[buku.id].fail; k.updateWorldMatrix(true, false); const q = k.getWorldQuaternion(new Quaternion()), arahKe = (x, y, z) => P().set(x, y, z).applyQuaternion(q);
-  const tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * 0.195, 0.13 - 0.03 * buku.baca, 0.115 - 0.1 * buku.baca)), f: arahKe(-e * 0.3, 0.12 + 0.75 * buku.baca, -0.95 + 0.6 * buku.baca), t: arahKe(-e, 0, -0.12 - 0.25 * buku.baca), j: 0.12 + 0.2 * buku.genggam });
+  // Mencapai: tangan terbuka ke sisi fail. Membaca (b = 1): tapak tangan menyokong kulit belakang dari bawah, ibu jari di hadapan, jari sebaris dengan lengan bawah.
+  const b = buku.baca, L = (x, y) => x + (y - x) * b, tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * L(0.195, 0.188), L(0.13, -0.03), L(0.115, -0.022))), f: arahKe(-e * L(0.3, 0.22), L(0.12, 1), L(-0.95, 0.02)).normalize(), t: arahKe(-e * L(1, 0.85), 0, L(-0.12, 0.6)).normalize(), j: 0.12 + 0.2 * buku.genggam * (1 - b), buka: Math.max(1 - 0.85 * buku.genggam, b * 0.7), sebaris: L(0.65 * (1 - buku.genggam), 0.45), siku: L(0.22, 0.4) });
   pemain.capai({ w: buku.w, condong: buku.condong, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: tangan(1, 1), Left: tangan(-1, buku.kiri) });
 }
 /** Kedudukan membaca: di hadapan dada, kulit menghadap muka pemain. */
-function letakBaca() { const g = pemain.g, v = P().set(0, 1.08, 0.27).applyAxisAngle(new Vector3(0, 1, 0), g.rotation.y).add(g.position), q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), g.rotation.y + Math.PI).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.46)); return [v, q]; }
+function letakBaca() { const g = pemain.g, v = P().set(0, 1.07, 0.33).applyAxisAngle(new Vector3(0, 1, 0), g.rotation.y).add(g.position), q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), g.rotation.y + Math.PI).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.82)); return [v, q]; }
 /** Kamera ke sisi yang lebih lapang supaya gerakan tangan kelihatan. */
 function sisiKamera(hadap) { const e = pemain.g.position, jauh = (y) => { sinarKam.set(P().set(e.x, 1.35, e.z), P().set(-Math.sin(y), 0.1, -Math.cos(y)).normalize()); sinarKam.far = 3; return sinarKam.intersectObjects([...dunia.dinding, ...dunia.penghalang], false)[0]?.distance ?? 3; }; const a = hadap + 1.05, b = hadap - 1.05; return jauh(b) > jauh(a) + 0.2 ? b : a; }
 async function bukaFail(id, hal = 0) {
@@ -234,7 +235,7 @@ function tekan(h) {
 }
 function dudukSofa() {
   const i = pemain.g.position, isi_ = rakan.senarai(), t = (n) => Math.hypot(n.keluar.x - i.x, n.keluar.z - i.z) + (n.di === kawasan.id ? 0 : 20), e = dunia.sofa.filter((s) => !isi_.some((r) => Math.hypot(r.x - s.x, r.z - s.z) < 0.35)).sort((n, s) => t(n) - t(s))[0];
-  if (!e) { toast("Semua tempat duduk di sofa sudah penuh."); return; } if (tempatDuduk === e) return; jalanBilik(e.keluar.x, e.keluar.z, e.yaw).then((n) => { if (n && mod === "main") { tempatDuduk = e; pemain.aksi("duduk_sofa", jam()); bunyi.duduk(false); } });
+  if (!e) { toast("Semua tempat duduk di sofa sudah penuh."); return; } if (tempatDuduk === e) return; jalanBilik(e.keluar.x, e.keluar.z, e.yaw).then((n) => { if (n && mod === "main") { tempatDuduk = e; pemain.aksi("duduk_sofa", jam()), kam.depan = e.yaw + Math.PI - 0.55; bunyi.duduk(false); } });
 }
 function bukaPeta() {
   const i = [], t = (fn) => () => { tutupPanel("peta"); setTimeout(fn, 30); }, seksi = (...n) => { const d = document.createElement("div"); d.className = "peta-sek"; d.append(...n); return d; }, rakP = (...n) => { const d = document.createElement("div"); d.className = "peta-rak"; d.append(...n); return d; };
@@ -412,6 +413,7 @@ function gerakPemain(i, t) {
   u || (kam.ruj = null);
   if (tempatDuduk && !u && !laluan.titik.length) {
     let d = Math.min(1, i * 5);
+    if (performance.now() - kam.seretAkhir < 300) kam.depan = null; if (kam.depan != null) { arah.hadap = null; kam.yaw += beza(kam.yaw, kam.depan) * (1 - Math.exp(-i * 2.5)); }      // kamera ke hadapan supaya gaya duduk kelihatan
     e.x += (tempatDuduk.x - e.x) * d, e.z += (tempatDuduk.z - e.z) * d, arah.yaw += beza(arah.yaw, tempatDuduk.yaw) * Math.min(1, i * 8), arah.hadap != null && (kam.yaw += beza(kam.yaw, arah.hadap) * Math.min(1, i * 4), (Math.abs(beza(kam.yaw, arah.hadap)) < 0.01 || performance.now() - kam.seretAkhir < 1500) && (arah.hadap = null)), arah.laju = 0, pemain.g.rotation.y = arah.yaw, pemain.anim(i, 0, t);
     return;
   }

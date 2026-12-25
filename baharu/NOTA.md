@@ -16,6 +16,13 @@
 - Untuk kembali ke versi asal: salin `lama/index.html` ke `index.html` dan buang dua baris `<base>` serta `noindex`.
 - Naikkan `?v=` dalam peta import dan `VERSI` dalam `sw.js` setiap kali modul berubah.
 
+## 1.2.0
+
+- Tangan mencapai: jari terbuka semula jadi, sebaris dengan lengan (`R.capai`: buka, ikut, sebaris, siku dalam avatar.js).
+- Duduk: gaya rawak tanpa gerakan berbual (lelaki 4, perempuan 4; `DUDUK` dan `gayaDuduk` dalam avatar.js). `R.sandaran` = ada penyandar, `R.meja` = duduk bekerja.
+- Kamera beralih ke hadapan semasa duduk di sofa.
+- Fail dipegang condong dari bawah, ibu jari di hadapan; pendiri kekal di rak.
+
 ## 1.1.1
 - Berjalan 2.5 m/s tanpa joging; butang **Lari** di skrin (atau Shift) untuk berlari 4.4 m/s.
 - Semua NPC berkulit cerah (`CERAH` dalam `susun.js`, `cerahkan` dalam `orang.js`); NPC wanita bertudung kecuali Teacher Martha.

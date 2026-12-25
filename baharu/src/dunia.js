@@ -119,7 +119,8 @@ export async function bina(s) {
     const hala = new T.Vector3(0, 0, 1).applyAxisAngle(new T.Vector3(0, 1, 0), R.ry), depan = { x: R.x + hala.x * 1.15, z: R.z + hala.z * 1.15 };
     R.fail.forEach((id, i) => {
       const f = FAIL[id], k = kump(q, (i - (n - 1) / 2) * 0.36, 0.1, 0, yc + 0.008); k.rotation.x = -0.16; const sisi = bahan({ color: f.warna, roughness: 0.55 }), kl = bahan({ map: kulitFail(f), roughness: 0.55 });
-      const b = new T.Mesh(new T.BoxGeometry(0.3, 0.4, 0.045), [M.kertas, sisi, M.kertas, M.kertas, kl, sisi]); b.position.y = 0.2; b.castShadow = true; const pin = kotak(0.306, 0.406, 0.006, sisi, 0, 0.2, -0.022); k.add(b, pin, kotak(0.2, 0.018, 0.09, M.loyang, 0, -0.002, 0.02)); sendiri.push(k);
+      const b = new T.Mesh(new T.BoxGeometry(0.3, 0.4, 0.045), [M.kertas, sisi, M.kertas, M.kertas, kl, sisi]); b.position.y = 0.2; b.castShadow = true; const pin = kotak(0.306, 0.406, 0.006, sisi, 0, 0.2, -0.022); k.add(b, pin); const dr = kump(q, k.position.x, k.position.z, 0, k.position.y); dr.rotation.x = -0.16; dr.add(kotak(0.2, 0.018, 0.09, M.loyang, 0, -0.002, 0.02));      // pendiri kekal di rak
+      sendiri.push(k);
       rak[id] = { id, ...f, rak: R, di: R.di, no: R.no, fail: k, badan: b, asal: k.position.clone(), asalQ: k.quaternion.clone(), induk: q, depan, hadap: R.ry + PI, kulit: kl };
     });
     // Papan nama rak dengan lampu gambar loyang

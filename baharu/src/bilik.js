@@ -109,9 +109,11 @@ async function keRakPilih(L) {
 let buku = null; const P = () => new Vector3();
 function kemasBuku() {
   if (!buku) return; const k = dunia.rak[buku.id].fail; k.updateWorldMatrix(true, false); const q = k.getWorldQuaternion(new Quaternion()), arahKe = (x, y, z) => P().set(x, y, z).applyQuaternion(q);
-  // Mencapai: tangan terbuka ke sisi fail. Membaca (b = 1): tapak tangan menyokong kulit belakang dari bawah, ibu jari di hadapan, jari sebaris dengan lengan bawah.
+  // Mencapai: telunjuk menyentuh bahagian atas tulang fail, kemudian tangan menggenggam. Membaca (b = 1): tapak tangan menyokong kulit belakang dari bawah, ibu jari di hadapan, jari sebaris dengan lengan bawah.
   const b = buku.baca, L = (x, y) => x + (y - x) * b, tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * L(0.195, 0.188), L(0.13, -0.03), L(0.115, -0.022))), f: arahKe(-e * L(0.3, 0.22), L(0.12, 1), L(-0.95, 0.02)).normalize(), t: arahKe(-e * L(1, 0.85), 0, L(-0.12, 0.6)).normalize(), j: 0.12 + 0.2 * buku.genggam * (1 - b), buka: Math.max(1 - 0.85 * buku.genggam, b * 0.7), sebaris: L(0.65 * (1 - buku.genggam), 0.45), siku: L(0.22, 0.4) });
-  pemain.capai({ w: buku.w, condong: buku.condong, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: tangan(1, 1), Left: tangan(-1, buku.kiri) });
+  const kanan = tangan(1, 1), s = Math.max(buku.genggam, b), u = 1 - s;      // u = 1 semasa mencapai, 0 selepas menggenggam
+  if (u > 0.001) Object.assign(kanan, { p: k.localToWorld(P().set(0.01, 0.235, 0.135)).lerp(kanan.p, s), f: arahKe(-0.08, 0.72, -0.69).lerp(kanan.f, s).normalize(), t: arahKe(-0.25, -0.66, -0.71).lerp(kanan.t, s).normalize(), ikut: 0.3 * u + 0.0001, hujung: u, tunjuk: u, buka: kanan.buka * s });
+  pemain.capai({ w: buku.w, condong: buku.condong, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: kanan, Left: tangan(-1, buku.kiri) });
 }
 /** Kedudukan membaca: di hadapan dada, kulit menghadap muka pemain. */
 function letakBaca() { const g = pemain.g, v = P().set(0, 1.07, 0.33).applyAxisAngle(new Vector3(0, 1, 0), g.rotation.y).add(g.position), q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), g.rotation.y + Math.PI).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.82)); return [v, q]; }

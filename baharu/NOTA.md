@@ -27,3 +27,7 @@
 - Berjalan 2.5 m/s tanpa joging; butang **Lari** di skrin (atau Shift) untuk berlari 4.4 m/s.
 - Semua NPC berkulit cerah (`CERAH` dalam `susun.js`, `cerahkan` dalam `orang.js`); NPC wanita bertudung kecuali Teacher Martha.
 - e-HAP dibuang dari Bilik PBS; robot itu hanya berada di lobi utama.
+
+## 1.3.0 (menyentuh skrin dan fail)
+
+- Telunjuk menyentuh tulang fail dahulu, kemudian menggenggam.

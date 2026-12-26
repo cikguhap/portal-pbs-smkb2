@@ -94,7 +94,7 @@ function keKawasan(id) {
 // ---------- Rak dan fail ----------
 function sorotRak(id) { if (rakSorot === id) return; if (rakSorot) dunia.rak[rakSorot].kulit.emissiveIntensity = 0; rakSorot = id; if (id) dunia.rak[id].kulit.emissiveIntensity = 0.09; }
 /** Tempat berdiri di hadapan fail: berpusat pada fail itu, cukup dekat untuk mencapainya. */
-function hadapanFail(id) { const r = dunia.rak[id], v = new Vector3(r.asal.x - 0.06, 0, 0.66); r.induk.updateWorldMatrix(true, false); r.induk.localToWorld(v); return v; }
+function hadapanFail(id) { const r = dunia.rak[id], v = new Vector3(r.asal.x - 0.1, 0, 0.76); r.induk.updateWorldMatrix(true, false); r.induk.localToWorld(v); return v; }
 async function keRak(id, hal = 0) {
   if (mod !== "main" || !adaAkses()) return; if (!pelukis) { bukaFail(id, hal); return; }
   const v = hadapanFail(id); if (await jalanBilik(v.x, v.z, dunia.rak[id].hadap) && mod === "main") { await tunggu(260); if (mod === "main" && !laluan.titik.length) bukaFail(id, hal); }
@@ -113,7 +113,7 @@ function kemasBuku() {
   const b = buku.baca, L = (x, y) => x + (y - x) * b, tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * L(0.195, 0.188), L(0.13, -0.03), L(0.115, -0.022))), f: arahKe(-e * L(0.3, 0.22), L(0.12, 1), L(-0.95, 0.02)).normalize(), t: arahKe(-e * L(1, 0.85), 0, L(-0.12, 0.6)).normalize(), j: 0.12 + 0.2 * buku.genggam * (1 - b), buka: Math.max(1 - 0.85 * buku.genggam, b * 0.7), sebaris: L(0.65 * (1 - buku.genggam), 0.45), siku: L(0.22, 0.4) });
   const kanan = tangan(1, 1), s = Math.max(buku.genggam, b), u = 1 - s;      // u = 1 semasa mencapai, 0 selepas menggenggam
   if (u > 0.001) Object.assign(kanan, { p: k.localToWorld(P().set(0.01, 0.235, 0.135)).lerp(kanan.p, s), f: arahKe(-0.08, 0.72, -0.69).lerp(kanan.f, s).normalize(), t: arahKe(-0.25, -0.66, -0.71).lerp(kanan.t, s).normalize(), ikut: 0.3 * u + 0.0001, hujung: u, tunjuk: u, buka: kanan.buka * s });
-  pemain.capai({ w: buku.w, condong: buku.condong, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: kanan, Left: tangan(-1, buku.kiri) });
+  pemain.capai({ w: buku.w, condong: 0, tunduk: 0.3 * b, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: kanan, Left: tangan(-1, buku.kiri) });
 }
 /** Kedudukan membaca: di hadapan dada, kulit menghadap muka pemain. */
 function letakBaca() { const g = pemain.g, v = P().set(0, 1.07, 0.33).applyAxisAngle(new Vector3(0, 1, 0), g.rotation.y).add(g.position), q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), g.rotation.y + Math.PI).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.82)); return [v, q]; }
@@ -125,7 +125,7 @@ async function bukaFail(id, hal = 0) {
     const r = dunia.rak[id], k = r.fail, lepas = () => token !== tokenFail; mod = "ambil"; el("petunjuk").classList.add("pudar"); henti(false); arah.yaw = r.hadap; arah.hadap = null; sorotRak(id); kam.sisi = sisiKamera(r.hadap); buku = { id, w: 0, lurus: 0, kiri: 0, condong: 0, genggam: 0, baca: 0 };
     await animasi(950, (f) => { buku.w = mudah(Math.min(1, f / 0.42)); buku.lurus = mudah(Math.max(0, (f - 0.3) / 0.7)); buku.condong = 0.27 * buku.lurus; });          // siku berlipat dahulu, kemudian lengan dihulur
     if (lepas()) return; if (lepas()) return; await animasi(160, (f) => { buku.genggam = f; }); if (lepas()) return; bunyi.fail(true);
-    await animasi(380, (f) => { k.position.copy(r.asal); k.position.z += 0.26 * mudah(f); buku.condong = 0.27 - 0.13 * f; }); if (lepas()) return; dunia.adegan.attach(k); const p0 = k.position.clone(), q0 = k.quaternion.clone(), [p1, q1] = letakBaca();
+    await animasi(380, (f) => { k.position.copy(r.asal); k.position.z += 0.2 * mudah(f); buku.condong = 0.27 - 0.13 * f; }); if (lepas()) return; dunia.adegan.attach(k); const p0 = k.position.clone(), q0 = k.quaternion.clone(), [p1, q1] = letakBaca();
     await animasi(700, (f) => { f = mudah(f); k.position.lerpVectors(p0, p1, f); k.quaternion.slerpQuaternions(q0, q1, f); buku.kiri = buku.baca = f; buku.condong = 0.14 * (1 - f); }); if (lepas()) return; await tunggu(420); if (lepas()) return; sorotRak(null);
   } else bunyi.fail(true);
   const d = FAIL[id]; el("failBilik").textContent = KAWASAN[d.kawasan].nama + (d.no ? ` · Rak ${d.no}` : ""); el("failTajuk").textContent = d.tajuk; document.querySelector("#fail .folder").style.setProperty("--warna", d.warna); const s = el("halaman"), r = el("titik"); s.replaceChildren(); r.replaceChildren();
@@ -137,9 +137,9 @@ async function bukaFail(id, hal = 0) {
   el("fail")._onTutup = () => simpanFail(id); halKini = -1; bukaPanel("fail", el("failTutup")); requestAnimationFrame(() => { keHalaman(hal, true); if (hal) s.children[hal]?.classList.add("sorot"); });
 }
 async function simpanFail(id) {
-  const token = ++tokenFail, lepas = () => token !== tokenFail; if (!pelukis) { bukaanFail = null; bunyi.fail(false); return; } const r = dunia.rak[id], k = r.fail, p1 = P(), q1 = new Quaternion(); r.induk.updateWorldMatrix(true, false); p1.copy(r.asal); p1.z += 0.26; r.induk.localToWorld(p1); r.induk.getWorldQuaternion(q1).multiply(r.asalQ);
+  const token = ++tokenFail, lepas = () => token !== tokenFail; if (!pelukis) { bukaanFail = null; bunyi.fail(false); return; } const r = dunia.rak[id], k = r.fail, p1 = P(), q1 = new Quaternion(); r.induk.updateWorldMatrix(true, false); p1.copy(r.asal); p1.z += 0.2; r.induk.localToWorld(p1); r.induk.getWorldQuaternion(q1).multiply(r.asalQ);
   const p0 = k.position.clone(), q0 = k.quaternion.clone(); await animasi(620, (f) => { f = mudah(f); k.position.lerpVectors(p0, p1, f); k.quaternion.slerpQuaternions(q0, q1, f); buku.kiri = buku.baca = 1 - f; buku.condong = 0.14 * f; }); if (lepas()) return; bunyi.fail(false);
-  r.induk.attach(k); k.quaternion.copy(r.asalQ); await animasi(320, (f) => { k.position.copy(r.asal); k.position.z += 0.26 * (1 - mudah(f)); buku.condong = 0.14 + 0.13 * f; }); if (lepas()) return; k.position.copy(r.asal); buku.genggam = 0;
+  r.induk.attach(k); k.quaternion.copy(r.asalQ); await animasi(320, (f) => { k.position.copy(r.asal); k.position.z += 0.2 * (1 - mudah(f)); buku.condong = 0.14 + 0.13 * f; }); if (lepas()) return; k.position.copy(r.asal); buku.genggam = 0;
   await animasi(700, (f) => { buku.lurus = 1 - mudah(Math.min(1, f / 0.65)); buku.w = 1 - mudah(Math.max(0, (f - 0.45) / 0.55)); buku.condong = 0.27 * buku.lurus; }); if (lepas()) return; buku = null; pemain.capai(null); bukaanFail = null; kam.sisi = null; arah.hadap = r.hadap; if (mod === "ambil") mod = "main";
 }
 /** Kembalikan fail serta-merta (log keluar). */
@@ -571,7 +571,7 @@ const bedik = { x: 0, z: 0, tahan: false }, kekunci = new Set(), arah = { yaw: M
 const jam = () => performance.now() / 1e3, gandaLaju = () => (lari && mod === "main" ? LAJU_LARI / LAJU_JALAN : 1), KEKUNCI_AKSI = { ShiftLeft: "lari", ShiftRight: "lari", Space: "lompat", Digit1: "twist", Digit2: "sumazau", Digit3: "mengalai", Digit4: "zapin", Digit5: "silat", Digit6: "random", Numpad1: "twist", Numpad2: "sumazau", Numpad3: "mengalai", Numpad4: "zapin", Numpad5: "silat", Numpad6: "random" };
 const beza = (i, t) => Math.atan2(Math.sin(t - i), Math.cos(t - i)), tegak = () => innerWidth < innerHeight, kadBawah = () => matchMedia("(max-aspect-ratio: 9/10)").matches, sentuh = () => !matchMedia("(pointer:fine)").matches, bergerak = () => mod === "main" || mod === "masuk" || mod === "keluar" || mod === "ambil";
 sediaButang();
-window.__bilik = { dunia: () => dunia, kamera: () => kamera, pemain: () => pemain, pelukis: () => pelukis, rakan: () => rakan, pembantu: () => pembantu, tahap: (t) => { if (t != null) { tahap = t; gunaTahap(); } return tahap; } };
+window.__bilik = { lukis: () => { if (tahap > 1) komposer.render(0); else pelukis.render(dunia.adegan, kamera); }, dunia: () => dunia, kamera: () => kamera, pemain: () => pemain, pelukis: () => pelukis, rakan: () => rakan, pembantu: () => pembantu, tahap: (t) => { if (t != null) { tahap = t; gunaTahap(); } return tahap; } };
 window.__pbs = { keluarJalan: () => keluarBilik(), kawasan: () => kawasan.id, mod: () => mod, pos: () => (pemain ? { x: pemain.g.position.x, z: pemain.g.position.z } : null), berjalan: () => laluan.titik.length > 0, aksi: () => pemain?.aksiKini() ?? null, diSofa: () => !!tempatDuduk, mulaAksi: aksi, bual: () => (bual ? bual.d.id : null), bualDengan: (i) => dekati(pembantu.find((t) => t.d.id === i)), keRak, keRakPilih, keKawasan, fail: () => bukaanFail, letak: (x, z) => { henti(false); pemain.g.position.set(x, 0, z); }, kam: () => ({ yaw: kam.yaw, pitch: kam.pitch, x: kamera.position.x, y: kamera.position.y, z: kamera.position.z }) };
 
 // ---------- Sesi ----------

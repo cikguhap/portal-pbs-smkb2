@@ -45,8 +45,10 @@ export const boleh = (x, z) => (Object.values(BILIK).some((b) => dalam(b, x, z, 
 
 // ---------- Pencari laluan: grid 0.2 m seluruh bangunan, kemudian diluruskan ----------
 const S = 0.2, GX = -12, GZ = -16, NX = 121, NZ = 111; let peta = null;
-const bina = () => { peta = new Uint8Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) peta[j * NX + i] = boleh(GX + i * S, GZ + j * S) ? 1 : 0; };
-export function lurus(a, b) { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.1); for (let i = 1; i <= n; i++) if (!boleh(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false; return true; }
+/** Jarak lega kecil dari tiang dan perabot supaya avatar tidak tersangkut semasa membelok. */
+const lega = (x, z) => boleh(x, z) && boleh(x + 0.09, z) && boleh(x - 0.09, z) && boleh(x, z + 0.09) && boleh(x, z - 0.09);
+const bina = () => { peta = new Uint8Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) peta[j * NX + i] = lega(GX + i * S, GZ + j * S) ? 1 : 0; };
+export function lurus(a, b) { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.1); for (let i = 1; i <= n; i++) if (!lega(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false; return true; }
 function petak(p) { const i0 = Math.round((p.x - GX) / S), j0 = Math.round((p.z - GZ) / S); for (let r = 0; r < 12; r++) { let baik = -1, d = 1e9; for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) if (i >= 0 && j >= 0 && i < NX && j < NZ && peta[j * NX + i]) { const q = Math.hypot(GX + i * S - p.x, GZ + j * S - p.z); if (q < d) { d = q; baik = j * NX + i; } } if (baik >= 0) return baik; } return -1; }
 /** Titik laluan dari a ke b (termasuk b); b yang terhalang diganti dengan titik bebas terdekat. */
 export function laluanKe(a, b) {

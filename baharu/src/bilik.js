@@ -110,9 +110,9 @@ let buku = null; const P = () => new Vector3();
 function kemasBuku() {
   if (!buku) return; const k = dunia.rak[buku.id].fail; k.updateWorldMatrix(true, false); const q = k.getWorldQuaternion(new Quaternion()), arahKe = (x, y, z) => P().set(x, y, z).applyQuaternion(q);
   // Mencapai: telunjuk menyentuh bahagian atas tulang fail, kemudian tangan menggenggam. Membaca (b = 1): tapak tangan menyokong kulit belakang dari bawah, ibu jari di hadapan, jari sebaris dengan lengan bawah.
-  const b = buku.baca, L = (x, y) => x + (y - x) * b, tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * L(0.195, 0.188), L(0.13, -0.03), L(0.115, -0.022))), f: arahKe(-e * L(0.3, 0.22), L(0.12, 1), L(-0.95, 0.02)).normalize(), t: arahKe(-e * L(1, 0.85), 0, L(-0.12, 0.6)).normalize(), j: 0.12 + 0.2 * buku.genggam * (1 - b), buka: Math.max(1 - 0.85 * buku.genggam, b * 0.7), sebaris: L(0.65 * (1 - buku.genggam), 0.45), siku: L(0.22, 0.4) });
+  const b = buku.baca, L = (x, y) => x + (y - x) * b, tangan = (e, w) => ({ w, lurus: e > 0 ? buku.lurus : 1, p: k.localToWorld(P().set(e * L(0.195, 0.188), L(0.13, -0.03), L(0.115, -0.022))), f: arahKe(-e * L(0.3, 0.22), L(0.12, 1), L(-0.95, 0.02)).normalize(), t: arahKe(-e * L(1, 0.85), 0, L(-0.12, 0.6)).normalize(), j: 0.12 + 0.2 * buku.genggam * (1 - b), buka: Math.max(1 - 0.85 * buku.genggam, b * 0.7), sebaris: L(0.9, 0.45), siku: L(0.22, 0.4) });
   const kanan = tangan(1, 1), s = Math.max(buku.genggam, b), u = 1 - s;      // u = 1 semasa mencapai, 0 selepas menggenggam
-  if (u > 0.001) Object.assign(kanan, { p: k.localToWorld(P().set(0.01, 0.235, 0.135)).lerp(kanan.p, s), f: arahKe(-0.08, 0.72, -0.69).lerp(kanan.f, s).normalize(), t: arahKe(-0.25, -0.66, -0.71).lerp(kanan.t, s).normalize(), ikut: 0.3 * u + 0.0001, hujung: u, tunjuk: u, buka: kanan.buka * s });
+  if (u > 0.001) Object.assign(kanan, { pj: k.localToWorld(P().set(0.0, 0.225, 0.05)), neutral: u, f: arahKe(-0.08, 0.72, -0.69).lerp(kanan.f, s).normalize(), t: arahKe(-0.25, -0.66, -0.71).lerp(kanan.t, s).normalize(), tunjuk: u, buka: kanan.buka * s });
   pemain.capai({ w: buku.w, condong: 0, tunduk: 0.3 * b, pandang: k.localToWorld(P().set(0, 0.22, 0)), Right: kanan, Left: tangan(-1, buku.kiri) });
 }
 /** Kedudukan membaca: di hadapan dada, kulit menghadap muka pemain. */
@@ -242,7 +242,7 @@ function dudukSofa() {
 function bukaPeta() {
   const i = [], t = (fn) => () => { tutupPanel("peta"); setTimeout(fn, 30); }, seksi = (...n) => { const d = document.createElement("div"); d.className = "peta-sek"; d.append(...n); return d; }, rakP = (...n) => { const d = document.createElement("div"); d.className = "peta-rak"; d.append(...n); return d; };
   const L = rakan ? rakan.senarai() : []; if (L.length) { const p = document.createElement("p"); p.className = "peta-tajuk"; p.textContent = `Guru dalam Bilik PBS sekarang (${L.length + 1})`; i.push(seksi(p, ...L.map((r) => butangPeta("subjek guru", r.nama, "Di " + BILIK[bilikDi(r.x, r.z)].nama + ". Tekan untuk pergi dan melambai.", t(() => lambaiRakan(r.id)))))); }
-  if (pelukis) { const b = butangPeta("kawasan", "Ruang Tamu", "Pintu ke semua bilik", t(() => keKawasan("lobi"))); if (kawasan.id === "lobi") b.setAttribute("aria-current", "true"); i.push(b, butangPeta("subjek", "Keluar ke Virtual School", "Kembali ke lobi", t(() => window.__keHub?.(true)))); }
+  if (pelukis) { const b = butangPeta("kawasan", "Ruang Tamu", "Pintu ke semua bilik", t(() => keKawasan("lobi"))); if (kawasan.id === "lobi") b.setAttribute("aria-current", "true"); i.push(b, butangPeta("subjek", "Keluar ke Lobi Utama", "Kembali ke lobi Virtual School", t(() => window.__keHub?.(true)))); }
   for (const id of BILIK_FAIL) {
     const s = butangPeta("kawasan", BILIK[id].nama, KAWASAN[id].penuh, pelukis ? t(() => keKawasan(id)) : null, BILIK[id].warna); if (!pelukis) s.disabled = true; else if (kawasan.id === id) s.setAttribute("aria-current", "true");
     const r = KAWASAN[id].rak.map((f) => butangPeta("subjek", (FAIL[f].no ? `Rak ${FAIL[f].no}: ` : "") + FAIL[f].tajuk, "", t(() => keRak(f)))); if (pelukis) for (const p of pembantu) if (p.d.di === id) { const o = butangPeta("subjek guru", "\u{1F4AC} Berbual dengan " + p.d.nama, "", t(() => dekati(p))); o.style.setProperty("--warna", PERSONA[p.d.id].warna); r.push(o); } i.push(seksi(s, rakP(...r)));
@@ -426,7 +426,7 @@ function gerakPemain(i, t) {
     henti(false), arah.hadap = null, l = true, c = 3.3;
     for (let S of dunia.pintu) {
       let w = Math.sin(S.ry), T = Math.cos(S.ry), g = Math.cos(S.ry), b = -Math.sin(S.ry), D = e.x - S.x, P = e.z - S.z, U = D * w + P * T, N = D * g + P * b;
-      if (U > 0 && U < 2.2 && Math.abs(N) < 1.3 && _ * w + x * T < -0.3 * p) {
+      if (Math.abs(U) < 2.2 && Math.abs(N) < 1.5 && (_ * w + x * T) * (U < 0 ? -1 : 1) < -0.3 * p) {
         let z = N * Math.min(1, i * 5);
         boleh(e.x - g * z, e.z - b * z) && (e.x -= g * z, e.z -= b * z);
       }
@@ -571,7 +571,7 @@ const bedik = { x: 0, z: 0, tahan: false }, kekunci = new Set(), arah = { yaw: M
 const jam = () => performance.now() / 1e3, gandaLaju = () => (lari && mod === "main" ? LAJU_LARI / LAJU_JALAN : 1), KEKUNCI_AKSI = { ShiftLeft: "lari", ShiftRight: "lari", Space: "lompat", Digit1: "twist", Digit2: "sumazau", Digit3: "mengalai", Digit4: "zapin", Digit5: "silat", Digit6: "random", Numpad1: "twist", Numpad2: "sumazau", Numpad3: "mengalai", Numpad4: "zapin", Numpad5: "silat", Numpad6: "random" };
 const beza = (i, t) => Math.atan2(Math.sin(t - i), Math.cos(t - i)), tegak = () => innerWidth < innerHeight, kadBawah = () => matchMedia("(max-aspect-ratio: 9/10)").matches, sentuh = () => !matchMedia("(pointer:fine)").matches, bergerak = () => mod === "main" || mod === "masuk" || mod === "keluar" || mod === "ambil";
 sediaButang();
-window.__bilik = { lukis: () => { if (tahap > 1) komposer.render(0); else pelukis.render(dunia.adegan, kamera); }, dunia: () => dunia, kamera: () => kamera, pemain: () => pemain, pelukis: () => pelukis, rakan: () => rakan, pembantu: () => pembantu, tahap: (t) => { if (t != null) { tahap = t; gunaTahap(); } return tahap; } };
+window.__bilik = { boleh, letak: (x, z) => { henti(false); pemain.g.position.set(x, 0, z); }, ketik: (x, z) => { jalanKe(laluanKe(pemain.g.position, { x, z }), { auto: false }); }, pandu: (y) => { kam.yaw = y; }, pergi: (a, b) => { keKawasan(a); }, lukis: () => { if (tahap > 1) komposer.render(0); else pelukis.render(dunia.adegan, kamera); }, dunia: () => dunia, kamera: () => kamera, pemain: () => pemain, pelukis: () => pelukis, rakan: () => rakan, pembantu: () => pembantu, tahap: (t) => { if (t != null) { tahap = t; gunaTahap(); } return tahap; } };
 window.__pbs = { keluarJalan: () => keluarBilik(), kawasan: () => kawasan.id, mod: () => mod, pos: () => (pemain ? { x: pemain.g.position.x, z: pemain.g.position.z } : null), berjalan: () => laluan.titik.length > 0, aksi: () => pemain?.aksiKini() ?? null, diSofa: () => !!tempatDuduk, mulaAksi: aksi, bual: () => (bual ? bual.d.id : null), bualDengan: (i) => dekati(pembantu.find((t) => t.d.id === i)), keRak, keRakPilih, keKawasan, fail: () => bukaanFail, letak: (x, z) => { henti(false); pemain.g.position.set(x, 0, z); }, kam: () => ({ yaw: kam.yaw, pitch: kam.pitch, x: kamera.position.x, y: kamera.position.y, z: kamera.position.z }) };
 
 // ---------- Sesi ----------

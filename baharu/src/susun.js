@@ -52,9 +52,10 @@ export function lurus(a, b) { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.
 function petak(p) { const i0 = Math.round((p.x - GX) / S), j0 = Math.round((p.z - GZ) / S); for (let r = 0; r < 12; r++) { let baik = -1, d = 1e9; for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) if (i >= 0 && j >= 0 && i < NX && j < NZ && peta[j * NX + i]) { const q = Math.hypot(GX + i * S - p.x, GZ + j * S - p.z); if (q < d) { d = q; baik = j * NX + i; } } if (baik >= 0) return baik; } return -1; }
 /** Titik laluan dari a ke b (termasuk b); b yang terhalang diganti dengan titik bebas terdekat. */
 export function laluanKe(a, b) {
-  if (!peta) bina(); if (lurus(a, b)) return [{ x: b.x, z: b.z }]; const m = petak(a), t = petak(b); if (m < 0 || t < 0) return [{ x: b.x, z: b.z }];
+  if (!peta) bina(); if (lurus(a, b)) return [{ x: b.x, z: b.z }]; const m = petak(a); let t = petak(b); if (m < 0 || t < 0) return [{ x: b.x, z: b.z }];
   const jauh = new Float32Array(NX * NZ).fill(1e9), dari = new Int32Array(NX * NZ).fill(-1), baldi = [[m]]; jauh[m] = 0;      // Dijkstra berbaldi (kos 5 lurus, 7 serong)
   cari: for (let k = 0; k < baldi.length; k++) for (const c of baldi[k] || []) { if (jauh[c] !== k) continue; if (c === t) break cari; const i = c % NX, j = (c / NX) | 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const u = i + x, v = j + y, n = v * NX + u; if ((!x && !y) || u < 0 || v < 0 || u >= NX || v >= NZ || !peta[n] || (x && y && (!peta[j * NX + u] || !peta[v * NX + i]))) continue; const d = k + (x && y ? 7 : 5); if (d < jauh[n]) { jauh[n] = d; dari[n] = c; (baldi[d] ??= []).push(n); } } }
+  if (jauh[t] > 1e8) { let d = 1e9; for (let c = 0; c < jauh.length; c++) if (jauh[c] < 1e8) { const q = Math.hypot(GX + (c % NX) * S - b.x, GZ + ((c / NX) | 0) * S - b.z); if (q < d) { d = q; t = c; } } b = { x: GX + (t % NX) * S, z: GZ + ((t / NX) | 0) * S }; }      // sasaran terkurung: titik terdekat yang boleh dicapai
   const L = []; for (let c = t; c >= 0; c = dari[c]) L.unshift({ x: GX + (c % NX) * S, z: GZ + ((c / NX) | 0) * S }); if (boleh(b.x, b.z)) L.push({ x: b.x, z: b.z });
   const o = []; let kini = a, i = 0; while (i < L.length) { let j = L.length - 1; while (j > i && !lurus(kini, L[j])) j--; o.push(L[j]); kini = L[j]; i = j + 1; } return o;
 }

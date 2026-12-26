@@ -1,5 +1,5 @@
 // Naikkan VERSI setiap kali fail portal dikemas kini.
-const VERSI = 'bilik-pbs-1.6.0';
+const VERSI = 'bilik-pbs-1.7.0';
 const FAIL = ['./', 'index.html', 'baharu/gaya.css', 'baharu/src/bilik.js', 'baharu/src/dunia.js', 'baharu/src/holo.js', 'baharu/src/rupa.js', 'baharu/src/susun.js', 'baharu/src/orang.js', 'baharu/src/alat3d.js', 'baharu/src/dialog.js', 'baharu/src/bunyi.js', 'jam-bilik.js', 'sembang-sm.js', 'pengawal.js', 'tetapan.js', 'identiti-bilik.js', 'watak-bilik.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
 
 self.addEventListener('install', (e) => {

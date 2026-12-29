@@ -9,6 +9,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { TARI, LUCU, sahTari } from '/virtual-school/baharu/src/tari.js';
 import { wataktersimpan, kongsiWatak, pemilihWatak } from '/virtual-school/baharu/src/watak.js';
+import { sapa, ialahMurid, tandaNama } from '/virtual-school/baharu/src/sapaan.js';
 import { buatRakan } from '/virtual-school/baharu/src/rakan.js';
 import { BILIK, PEMBANTU, bilikDi, boleh, laluanKe } from './susun.js';
 import { PERSONA, KAWASAN, FAIL, BILIK_FAIL, jawab, celoteh } from './dialog.js';
@@ -84,7 +85,7 @@ function tunjukPetunjuk() {
 }
 function tukarKawasan(i) {
   if (i === kawasan.id) return; kawasan = BILIK[i]; dunia.tunjuk(i); el("lokasi").textContent = kawasan.nama; if (mod !== "main") return; tunjukPetunjuk();
-  const p = pembantu.find((q) => q.d.di === i && q.w), t = p && celoteh(p.d.id); if (t && bual !== p && jam() - sapaAkhir > 8) { sapaAkhir = jam(); setTimeout(() => { if (kawasan.id === i && bual !== p) { p.w.cakap(t, 7); p.w.lambai(1.8); } }, 900); }
+  const p = pembantu.find((q) => q.d.di === i && q.w), t = p && celoteh(p.d.id); if (t && bual !== p && jam() - sapaAkhir > 8) { sapaAkhir = jam(); setTimeout(() => { if (kawasan.id === i && bual !== p) { p.w.cakap(sapa(t, profil.peranan), 7); p.w.lambai(1.8); } }, 900); }
 }
 const jalanBilik = (x, z, hadap) => jalanKe(laluanKe(pemain.g.position, { x, z }), { hadap });
 function keKawasan(id) {
@@ -150,10 +151,10 @@ const halamanKini = () => { const t = el("halaman"), e = t.children[0]; return e
 
 // ---------- Perbualan guru pembantu ----------
 const kaliBual = {}, ingatan = { rakTerakhir: null }; let jamTaip = 0, jamTamat = 0;
-const konteks = () => ({ nama: String(watak.nama || namaPanggilan(namaAkaun)).replace(/^(cikgu|cg|teacher|sir|puan|encik|tuan|madam|mr|mrs|ms)\.?\s+/i, "").trim() || "Cikgu", kali: kaliBual[bual?.d.id] || 1, rakTerakhir: ingatan.rakTerakhir, lain: rakan ? rakan.senarai().map((r) => ({ nama: r.nama, tempat: BILIK[bilikDi(r.x, r.z)].nama })) : [], ingat: (t) => Object.assign(ingatan, t) });
+const konteks = () => ({ nama: tandaNama(String(watak.nama || namaPanggilan(namaAkaun)).replace(/^(cikgu|adik|cg|teacher|sir|puan|encik|tuan|madam|mr|mrs|ms)\.?\s+/i, "").trim() || "Cikgu"), kali: kaliBual[bual?.d.id] || 1, rakTerakhir: ingatan.rakTerakhir, lain: rakan ? rakan.senarai().map((r) => ({ nama: r.nama, tempat: BILIK[bilikDi(r.x, r.z)].nama })) : [], ingat: (t) => Object.assign(ingatan, t) });
 function paparJawapan(n) {
-  clearInterval(jamTaip); const e = el("dlgTeks"), i = n.teks, siapa = bual?.d.id; let t = 0; e.textContent = ""; if (matchMedia("(prefers-reduced-motion: reduce)").matches) e.textContent = i; else jamTaip = setInterval(() => { t += 2; e.textContent = i.slice(0, t); if (t % 6 === 0) bunyi.taip(siapa === "alex" ? "alex" : siapa); if (t >= i.length) clearInterval(jamTaip); }, 18); e.onclick = () => { clearInterval(jamTaip); e.textContent = i; };
-  el("dlgPilihan").replaceChildren(...n.pilihan.map((p) => { const b = document.createElement("button"), a = p.aksi; b.type = "button"; b.className = "dlg-pil" + (a.jenis === "tanya" ? "" : " utama"); b.textContent = p.label; b.onclick = () => { if (a.jenis === "tanya") { soalanSaya(p.label); paparJawapan(jawab(bual.d.id, a.input, konteks())); } else { tutupBual(); setTimeout(() => (a.jenis === "rak" ? keRak(a.rak, a.hal) : keKawasan(a.id)), 50); } }; return b; }));
+  clearInterval(jamTaip); const e = el("dlgTeks"), i = sapa(n.teks, profil.peranan), siapa = bual?.d.id; let t = 0; e.textContent = ""; if (matchMedia("(prefers-reduced-motion: reduce)").matches) e.textContent = i; else jamTaip = setInterval(() => { t += 2; e.textContent = i.slice(0, t); if (t % 6 === 0) bunyi.taip(siapa === "alex" ? "alex" : siapa); if (t >= i.length) clearInterval(jamTaip); }, 18); e.onclick = () => { clearInterval(jamTaip); e.textContent = i; };
+  el("dlgPilihan").replaceChildren(...n.pilihan.map((p) => { const b = document.createElement("button"), a = p.aksi; b.type = "button"; b.className = "dlg-pil" + (a.jenis === "tanya" ? "" : " utama"); b.textContent = sapa(p.label, profil.peranan); b.onclick = () => { if (a.jenis === "tanya") { soalanSaya(p.label); paparJawapan(jawab(bual.d.id, a.input, konteks())); } else { tutupBual(); setTimeout(() => (a.jenis === "rak" ? keRak(a.rak, a.hal) : keKawasan(a.id)), 50); } }; return b; }));
   clearTimeout(jamTamat); if (n.tamat) jamTamat = setTimeout(tutupBual, 2200);
 }
 const soalanSaya = (s) => { el("dlgAnda").hidden = !s; el("dlgAnda").querySelector("span").textContent = s; };
@@ -394,8 +395,9 @@ function anjakPandangan() {
   return kamera.setViewOffset(i, t, n, s, i, t), r;
 }
 function namaPanggilan(i) {
-  let t = String(i || "").replace(/^(cikgu|cg\.?|encik|en\.?|puan|pn\.?|tuan|dr\.?|ustaz|ustazah)\s+/i, "").trim().split(/\s+/)[0] || "";
-  return t ? ("Cikgu " + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).slice(0, 20) : "Cikgu";
+  const gelar = ialahMurid(profil.peranan) ? "Adik" : "Cikgu";
+  let t = String(i || "").replace(/^(cikgu|adik|cg\.?|encik|en\.?|puan|pn\.?|tuan|dr\.?|ustaz|ustazah)\s+/i, "").trim().split(/\s+/)[0] || "";
+  return t ? (gelar + " " + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).slice(0, 20) : gelar;
 }
 function bukaSambutan() {
   let i = el("sambut");

@@ -31,3 +31,9 @@
 ## 1.3.0 (menyentuh skrin dan fail)
 
 - Telunjuk menyentuh tulang fail dahulu, kemudian menggenggam.
+
+## 1.10.0
+- Daun pokok pasu dikurung di dalam bilik (`kurungDaun`).
+- Buku dan fail lebih realistik (`rupa.js`).
+- NPC boleh bersuara: klip MP3 dalam `virtual-school/baharu/suara/` (ElevenLabs, dijana awal; tiada kunci API di laman).
+- Semua "Pembantu" ditukar kepada "Penyelaras".

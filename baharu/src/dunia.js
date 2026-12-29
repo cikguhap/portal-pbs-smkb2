@@ -3,9 +3,9 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tekstur, hdri, bahan, cahaya, kayu, jejaring, kotak, banyak, papan, pantulan, rawak, rata, matahari } from '/virtual-school/baharu/src/alat.js';
-import { pokokPasu } from '/virtual-school/baharu/src/pasu.js';
+import { pokokPasu, kurungDaun } from '/virtual-school/baharu/src/pasu.js';
 import { skrinHolo, objekHolo, orbitHolo, apungHolo, dindingKaca, bingkaiHolo, jam } from './holo.js';
-import { parket, tepiDinding, silingHalus, kain as kainTenun, taman, masaTaman, cerahDaun, jejaringBuku, timbunBuku, isiPara } from './rupa.js';
+import { parket, tepiDinding, silingHalus, kain as kainTenun, taman, masaTaman, cerahDaun, jejaringBuku, timbunBuku, isiPara, jejaringFail } from './rupa.js';
 import { LEBAR_PINTU as LP, TINGGI_PINTU as TP, BILIK, PINTU, GERBANG, RAK, FAIL, PEMBANTU, SOFA, HALANG } from './susun.js';
 
 const PI = Math.PI, HURUF = '"Segoe UI", Roboto, sans-serif', V2 = (p) => p.map((v) => new T.Vector2(...v));
@@ -22,7 +22,7 @@ const pudar = () => kanvas(128, 128, (x, w) => { const g = x.createRadialGradien
 const kulitFail = (f) => kanvas(720, 960, (x, w, h) => {
   const c = new T.Color(f.warna), g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c.clone().offsetHSL(0, 0, 0.05).getStyle()); g.addColorStop(1, c.clone().offsetHSL(0, 0, -0.08).getStyle()); x.fillStyle = g; x.fillRect(0, 0, w, h);
   const r = rawak(7); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${r() * 0.05})`; x.fillRect(r() * w, r() * h, 3, 1.5); }
-  x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, 0, 62, h); x.fillStyle = '#e6dfce'; x.beginPath(); x.roundRect(118, 190, w - 176, 500, 10); x.fill(); x.strokeStyle = '#b98f4e'; x.lineWidth = 4; x.strokeRect(138, 210, w - 216, 460);
+  x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, 0, 62, h); x.fillStyle = 'rgba(0,0,0,.34)'; x.fillRect(66, 0, 9, h); x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(77, 0, 4, h); for (const y of [150, 180, 780, 810]) { const q = x.createRadialGradient(28, y - 4, 2, 32, y, 13); q.addColorStop(0, '#f4f6f7'); q.addColorStop(1, '#6d7378'); x.fillStyle = q; x.beginPath(); x.arc(32, y, 11, 0, 7); x.fill(); } x.fillStyle = '#b9bfc4'; for (const [y, a] of [[0, 1], [h, -1]]) { x.beginPath(); x.moveTo(w, y); x.lineTo(w - 74, y); x.lineTo(w, y + a * 74); x.fill(); } x.fillStyle = '#e6dfce'; x.beginPath(); x.roundRect(118, 190, w - 176, 500, 10); x.fill(); x.strokeStyle = '#b98f4e'; x.lineWidth = 4; x.strokeRect(138, 210, w - 216, 460);
   const m = 118 + (w - 176) / 2; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#0c1014'; let z = 96, b; do { x.font = `700 ${z}px ${HURUF}`; b = barisan(x, f.tajuk, 480); z -= 4; } while (b.length > 4 || b.some((s) => x.measureText(s).width > 470)); z += 4; b.forEach((s, i) => x.fillText(s, m, 415 + (i - (b.length - 1) / 2) * z * 1.18));
   x.font = `500 30px ${HURUF}`; x.fillStyle = '#33383e'; x.fillText('SMK Bugaya II, Semporna', m, 628); x.fillStyle = '#d9b26d'; x.fillRect(118, 770, w - 176, 5);
 });
@@ -77,7 +77,7 @@ export async function bina(s) {
   }
 
   // ---------- Perabot sepunya ----------
-  function pasu(g, x, z, k = 1, b = 7, w = '#d8d2c6') { const p = cerahDaun(pokokPasu(b, k, w)); p.position.set(x, 0, z); g.add(p); bayang(g, x, z, 1.1 * k, 1.1 * k); halang(x, z, 0.24 * k, 0.24 * k); }
+  function pasu(g, x, z, k = 1, b = 7, w = '#d8d2c6') { const p = cerahDaun(pokokPasu(b, k, w)); p.position.set(x, 0, z); g.add(p); const b_ = BILIK[Object.keys(G).find((i) => G[i] === g)]; if (b_) kurungDaun(p, { x1: b_.x1 + 0.18, x2: b_.x2 - 0.18, z1: b_.z1 + 0.18, z2: b_.z2 - 0.18 }); bayang(g, x, z, 1.1 * k, 1.1 * k); halang(x, z, 0.24 * k, 0.24 * k); }
   function buatSofa({ di, x, z, l, w }) {
     const g = G[di], q = kump(g, x, z, PI), kain = kainTenun(w), n = l > 2 ? 3 : 2, ls = (l - 0.36) / n;
     q.add(bulat(l - 0.04, 0.16, 0.8, kain, 0, 0.24, 0, 0.05), bulat(l - 0.04, 0.5, 0.19, kain, 0, 0.55, -0.32, 0.08)); for (const e of [-1, 1]) q.add(bulat(0.17, 0.42, 0.82, kain, e * (l / 2 - 0.085), 0.38, 0, 0.07), kotak(0.03, 0.16, 0.66, M.loyang, e * (l / 2 - 0.2), 0.08, 0));
@@ -101,8 +101,6 @@ export async function bina(s) {
   }
 
   // ---------- Rak arkib: fail lengan tuas, LED dan ceruk bercahaya untuk fail pautan ----------
-  const labelTulang = kanvas(64, 160, (x, w, h) => { x.fillStyle = '#f4f0e5'; x.fillRect(0, 0, w, h); x.fillStyle = '#b9b2a2'; for (let i = 0; i < 4; i++) x.fillRect(16 + (i % 2) * 4, 38 + i * 24, 34 - (i % 3) * 7, 7); x.fillStyle = '#8c3b32'; x.fillRect(0, 0, w, 14); });
-  const geoFail = new RoundedBoxGeometry(0.068, 0.318, 0.27, 2, 0.006), geoLabel = new T.PlaneGeometry(0.046, 0.115), geoCincin = new T.TorusGeometry(0.012, 0.0035, 8, 20), bFail = bahan({ roughness: 0.55 }), bLabel = bahan({ map: labelTulang, roughness: 0.85 });
   const pinggir = kanvas(256, 320, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.72); g.addColorStop(0, 'rgba(255,210,150,.55)'); g.addColorStop(1, 'rgba(120,70,30,.0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   function buatRak(R, no) {
     const g = G[R.di], q = kump(g, R.x, R.z, R.ry), { l } = R, t = 2.26, d = 0.4, r = rawak(no * 131 + 17), neon = BILIK[R.di].neon, utama = FAIL[R.fail[0]].warna, n = R.fail.length, lc = n * 0.36 + 0.14;
@@ -110,15 +108,15 @@ export async function bina(s) {
     // Kabinet bawah
     const np = l > 1.6 ? 4 : 2, lp = (l - 0.08) / np; for (let i = 0; i < np; i++) { const u = -l / 2 + 0.04 + lp * (i + 0.5); q.add(bulat(lp - 0.012, 0.44, 0.02, cengal, u, 0.31, d / 2 - 0.012, 0.005), kotak(0.012, 0.13, 0.016, M.loyang, u + (i % 2 ? -1 : 1) * (lp / 2 - 0.05), 0.4, d / 2 + 0.008)); }
     // Para, LED dan fail
-    const aras = [0.56, 0.95, 1.34, 1.84], lembut = (k) => new T.Color(utama).lerp(new T.Color('#4a4d52'), k).getStyle(), w = [lembut(0.3), lembut(0.45), '#26364a', '#2a2e33', '#e4dfd2', '#6d2f2c', '#7e858c', '#3b4048'], F = [], L = [], C = [];
+    const aras = [0.56, 0.95, 1.34, 1.84], lembut = (k) => new T.Color(utama).lerp(new T.Color('#4a4d52'), k).getStyle(), w = [lembut(0.5), lembut(0.65), '#223247', '#23262b', '#bfb9aa', '#5e2a28', '#6f767d', '#2f4236'], F = [];
     aras.forEach((y, i) => {
       q.add(kotak(l - 0.07, 0.026, d - 0.03, cengal, 0, y, 0.005), kotak(l - 0.1, 0.007, 0.012, M.cove, 0, (aras[i + 1] || t - 0.02) - 0.024, d / 2 - 0.05, false));
       for (let u = -l / 2 + 0.05; u < l / 2 - 0.1;) {
         if (i === 2 && Math.abs(u + 0.034) < lc / 2 + 0.05) { u = lc / 2 + 0.03; continue; } if (r() < 0.09) { u += 0.05 + r() * 0.12; continue; }
-        const X = u + 0.035, mr = r() < 0.05 ? 0.13 : 0, z = 0.035 + r() * 0.012, Y = y + 0.013 + 0.159; F.push({ p: [X + mr * 0.12, Y, z], r: [0, 0, -mr], w: w[(r() * w.length) | 0] }); if (!mr) { L.push({ p: [X, Y + 0.055, z + 0.1362] }); C.push({ p: [X, Y - 0.085, z + 0.1365] }); } u += 0.071 + (mr ? 0.05 : 0);
+        const X = u + 0.035, mr = r() < 0.05 ? 0.13 : 0, z = 0.035 + r() * 0.012, Y = y + 0.013 + 0.159; F.push({ p: [X + mr * 0.12, Y, z], r: [0, 0, -mr], s: [0.067, 0.318 - r() * 0.012, 0.27], w: w[(r() * w.length) | 0] }); u += 0.071 + (mr ? 0.05 : 0);
       }
     });
-    q.add(banyak(geoFail, bFail, F), banyak(geoLabel, bLabel, L, false), banyak(geoCincin, M.krom, C, false));
+    q.add(jejaringFail(F, no + 1));
     // Ceruk pameran
     const yc = 1.353, tc = 0.47; q.add(kotak(lc, tc, 0.012, cengal, 0, yc + tc / 2, -d / 2 + 0.03, false)); const sn = jejaring(new T.PlaneGeometry(lc - 0.02, tc), new T.MeshBasicMaterial({ map: pinggir, transparent: true }), 0, yc + tc / 2, -d / 2 + 0.038, false); q.add(sn); for (const e of [-1, 1]) q.add(kotak(0.02, tc, d - 0.06, cengal, e * lc / 2, yc + tc / 2, 0), kotak(0.008, tc - 0.02, 0.01, cahaya(neon, 2), e * (lc / 2 - 0.016), yc + tc / 2, d / 2 - 0.05, false));
     const hala = new T.Vector3(0, 0, 1).applyAxisAngle(new T.Vector3(0, 1, 0), R.ry), depan = { x: R.x + hala.x * 1.15, z: R.z + hala.z * 1.15 };
@@ -142,7 +140,7 @@ export async function bina(s) {
       const ki = xs - sl / 2 + l / 2, kn = l / 2 - xs - sl / 2; u.add(kotak(ki, TP - 0.02, 0.05, bk, -l / 2 + ki / 2, TP / 2, 0), kotak(kn, TP - 0.02, 0.05, bk, l / 2 - kn / 2, TP / 2, 0), kotak(sl, 0.42, 0.05, bk, xs, 0.22, 0), kotak(sl, 0.3, 0.05, bk, xs, TP - 0.16, 0), kotak(sl, TP - 0.72, 0.014, M.kaca, xs, 0.43 + (TP - 0.72) / 2, 0, false));
       for (const e of [-1, 1]) { u.add(silinder(0.012, 0.012, 0.9, M.loyang, -c * (l / 2 - 0.06), 1.1, e * 0.055, 12)); for (const y of [0.75, 1.45]) u.add(kotak(0.014, 0.014, 0.04, M.loyang, -c * (l / 2 - 0.06), y, e * 0.035)); } return u; });
     const lt = kump(q, 0, 0.13, 0, TP + 0.42); lt.add(bulat(2.2, 0.52, 0.05, M.gelap, 0, 0, 0, 0.02), kotak(2.2, 0.014, 0.012, cahaya(neon, 2), 0, -0.266, 0.02, false)); const tl = papan([[b.nama, 140, 0.34], [b.penuh, 66, 0.76, 500]], 2.1, 0.45); tl.position.z = 0.028; lt.add(tl);
-    const kd = kump(q, LP / 2 + 0.36, 0.106, 0, 1.5); kd.add(bulat(0.44, 0.15, 0.014, M.loyang, 0, 0, 0, 0.006)); const tk = papan([[P.guru, 130, 0.36], ['Pembantu Bilik', 84, 0.76, 500]], 0.42, 0.13, { warna: '#23201a' }); tk.position.z = 0.009; kd.add(tk);
+    const kd = kump(q, LP / 2 + 0.36, 0.106, 0, 1.5); kd.add(bulat(0.44, 0.15, 0.014, M.loyang, 0, 0, 0, 0.006)); const tk = papan([[P.guru, 130, 0.36], ['Penyelaras', 84, 0.76, 500]], 0.42, 0.13, { warna: '#23201a' }); tk.position.z = 0.009; kd.add(tk);
     // Tanda keluar di sebelah dalam bilik
     const kl = kump(G[P.id], P.x - Math.sin(P.ry) * 0.13, P.z, P.ry + PI, TP + 0.34); kl.add(bulat(1.4, 0.36, 0.04, M.gelap, 0, 0, 0, 0.015), kotak(1.4, 0.012, 0.01, cahaya('#7fe0a8', 1.9), 0, -0.185, 0.016, false)); const t2 = papan([['Keluar', 140, 0.36], ['Ke Ruang Tamu', 76, 0.77, 500]], 1.3, 0.32); t2.position.z = 0.023; kl.add(t2);
     pintu.push({ id: P.id, kump: g, x: P.x, z: P.z, ry: P.ry, daun, buka: 0, LP, di: 'lobi', ke: P.id });
@@ -157,7 +155,7 @@ export async function bina(s) {
   }
   /** Hologram besar terapung bebas di atas kepala; tiada projektor supaya siling kekal kemas. */
   function hologramSiling(g, x, z, H, y, objek, neon, saiz = 0.7) { const q = apungHolo(objek, neon, saiz, { zarah: 50 }); q.position.set(x, y, z); g.add(q); sendiri.push(q); gerak.push((e) => { if (g.visible) q.userData.kemas(e); }); }
-  /** Hologram kecil terapung di atas meja guru pembantu. */
+  /** Hologram kecil terapung di atas meja guru penyelaras. */
   function hologramMeja(g, x, y, z, objek, neon, s_ = 0.2) { const q = apungHolo(objek, neon, s_, { benih: x + z, kuat: 1.2, zarah: 0 }); q.position.set(x, y + s_ * 0.5 + 0.13, z); g.add(q); sendiri.push(q); gerak.push((e) => { if (g.visible) q.userData.kemas(e); }); }
   const dasar = (x, w, h, neon, tajuk, sub) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1520'); g.addColorStop(1, '#13202e'); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = x.createRadialGradient(w * 0.85, 0, 20, w * 0.85, 0, w * 0.6); r.addColorStop(0, neon + '55'); r.addColorStop(1, neon + '00'); x.fillStyle = r; x.fillRect(0, 0, w, h); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; muat(x, tajuk, w - 170, 74); x.fillText(tajuk, 80, 96); if (sub) { x.fillStyle = 'rgba(226,236,247,.75)'; muat(x, sub, w - 170, 42, 400); x.fillText(sub, 80, 168); } };
   const senaraiKad = (x, w, h, y0, L, neon, kol = 1) => { const br = Math.ceil(L.length / kol), th = (h - y0 - 50) / br, lk = (w - 160) / kol; L.forEach(([a, b], i) => { const X = 80 + (i % kol) * lk, Y = y0 + Math.floor(i / kol) * th; x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.roundRect(X, Y, lk - 24, th - 20, 16); x.fill(); x.fillStyle = neon; x.fillRect(X, Y + 12, 7, th - 44); x.textAlign = 'left'; x.fillStyle = '#fff'; muat(x, a, lk - 90, Math.min(50, th * 0.36)); x.fillText(a, X + 36, Y + (th - 20) * (b ? 0.34 : 0.5)); if (b) { x.fillStyle = 'rgba(226,236,247,.78)'; muat(x, b, lk - 90, Math.min(38, th * 0.28), 400); x.fillText(b, X + 36, Y + (th - 20) * 0.7); } }); };
